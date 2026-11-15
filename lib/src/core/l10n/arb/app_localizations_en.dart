@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -164,4 +165,16 @@ class FrostedAppLocalizationsEn extends FrostedAppLocalizations {
   @override
   String get manualControllerDescription =>
       'Use the controller only when application code must drive every state explicitly.';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get searchOpen => 'Search';
+
+  @override
+  String get searchClose => 'Close search';
+
+  @override
+  String get searchClear => 'Clear search';
 }

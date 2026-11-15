@@ -12,7 +12,7 @@ The public entry point is intentionally grouped into these API areas:
 | Area | Public types |
 | --- | --- |
 | Surfaces and layout | `BlurredCard`, `GlassBackdrop`, `BaseWidget`, `FrostedAdaptiveSurfaceLayout` |
-| Navigation | `FrostedAppBar`, `FrostedNavigationBottomBar`, `FrostedNavbarController` |
+| Navigation | `FrostedAppBar`, `FrostedSearchController`, `FrostedSearchOptions`, `FrostedSearchField`, `FrostedNavigationBottomBar`, `FrostedNavbarController` |
 | Buttons and loading | `AppButton`, `CircleButton`, `FrostedButton`, `FrostedAsyncButton`, `FrostLoadingButton` |
 | Inputs and modals | `AppTextField`, `AppDialog`, `AppBottomSheet` |
 | Design system | `FrostedThemeData`, `FrostedPerformance`, `FrostedPerformanceData` |

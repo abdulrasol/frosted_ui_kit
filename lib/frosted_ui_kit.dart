@@ -7,6 +7,9 @@ export 'src/utils/frosted_performance.dart';
 
 // Shared Glassmorphic UI Widgets
 export 'src/shared/widgets/app_bar.dart';
+export 'src/shared/widgets/search.dart';
+export 'src/shared/widgets/search_options.dart';
+export 'src/shared/widgets/search_field.dart';
 export 'src/shared/widgets/adaptive_surface_layout.dart';
 export 'src/shared/widgets/async_button.dart';
 export 'src/shared/widgets/base_widget.dart';

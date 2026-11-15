@@ -410,6 +410,30 @@ abstract class FrostedAppLocalizations {
   /// In en, this message translates to:
   /// **'Use the controller only when application code must drive every state explicitly.'**
   String get manualControllerDescription;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHint;
+
+  /// No description provided for @searchOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchOpen;
+
+  /// No description provided for @searchClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get searchClose;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
 }
 
 class _FrostedAppLocalizationsDelegate

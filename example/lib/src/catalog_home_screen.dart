@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui_kit/frosted_ui_kit.dart';
 
 import 'screens/app_bar_catalog.dart';
+import 'screens/search_catalog.dart';
 import 'screens/bottom_sheet_catalog.dart';
 import 'screens/buttons_catalog.dart';
 import 'screens/cards_catalog.dart';
@@ -40,6 +41,7 @@ class _CatalogHomeScreenState extends State<CatalogHomeScreen>
     (title: 'Steppers', icon: Icons.linear_scale_rounded),
     (title: 'List Sections', icon: Icons.format_list_bulleted_rounded),
     (title: 'App Bars', icon: Icons.view_headline_rounded),
+    (title: 'Search', icon: Icons.search_rounded),
   ];
 
   @override
@@ -302,6 +304,7 @@ class _CatalogHomeScreenState extends State<CatalogHomeScreen>
       'Steppers': const StepperCatalog(),
       'List Sections': const ListTileCatalog(),
       'App Bars': const AppBarCatalog(),
+      'Search': const SearchCatalog(),
     };
     _navigateTo(context, screens[title]!);
   }

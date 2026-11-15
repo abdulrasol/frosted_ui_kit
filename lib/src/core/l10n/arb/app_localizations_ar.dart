@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -163,4 +164,16 @@ class FrostedAppLocalizationsAr extends FrostedAppLocalizations {
   @override
   String get manualControllerDescription =>
       'استخدم وحدة التحكم فقط عندما يحتاج التطبيق إلى إدارة كل حالة بشكل صريح.';
+
+  @override
+  String get searchHint => 'بحث';
+
+  @override
+  String get searchOpen => 'بحث';
+
+  @override
+  String get searchClose => 'إغلاق البحث';
+
+  @override
+  String get searchClear => 'مسح البحث';
 }

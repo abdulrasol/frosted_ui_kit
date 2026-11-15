@@ -173,6 +173,7 @@ the package does not force a single language.
 | Error message | `showAppErrorDialog` | Failed operations and warnings |
 | Bottom content | `showAppBottomSheet` | Options and details |
 | Full screen layout | `BaseWidget` | Floating app bar and scroll behavior |
+| Page search | `BaseWidget(search: FrostedSearchController(...))` | Search in the app bar with debounced queries |
 
 ## 6. Migration from older APIs
 

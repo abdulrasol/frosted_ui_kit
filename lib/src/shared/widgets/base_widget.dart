@@ -23,6 +23,9 @@ class BaseWidget extends StatefulWidget {
     this.actions,
     this.backAction,
     this.bottomNavigationBar,
+    this.search,
+    this.searchHint,
+    this.searchOptions = const FrostedSearchOptions(),
   });
 
   /// The main body content widget displayed in the scaffold body.
@@ -84,6 +87,26 @@ class BaseWidget extends StatefulWidget {
 
   /// Optional bottom navigation bar displayed at the bottom of the screen.
   final Widget? bottomNavigationBar;
+
+  /// Turns on the standard page search of the default [FrostedAppBar].
+  ///
+  /// The bar adds a search button as its first action; while the search is
+  /// open the field replaces the title and the app bar stays visible even when
+  /// [appBarScrollBehavior] would hide or collapse it. The page owns the
+  /// controller and must dispose it. Ignored when [appbar] or [isHideAppbar]
+  /// is used.
+  final FrostedSearchController? search;
+
+  /// Placeholder of the search field.
+  ///
+  /// Resolution order: this value, then [FrostedSearchOptions.hint], then the
+  /// localized "Search". An empty string shows no placeholder.
+  final String? searchHint;
+
+  /// Optional presentation settings of the search (icons, tooltips, button
+  /// placement, custom buttons, text styles, keyboard). Every field is
+  /// optional. Ignored when [search] is null.
+  final FrostedSearchOptions searchOptions;
 
   @override
   State<BaseWidget> createState() => _BaseWidgetState();
@@ -160,6 +183,55 @@ class _BaseWidgetState extends State<BaseWidget> {
     }
   }
 
+  /// Builds the floating app bar. When a search is attached, only this subtree
+  /// listens to it, so opening the search never rebuilds the page body.
+  Widget _buildDefaultAppBar() {
+    final search = widget.search;
+    if (search == null) return _animatedAppBar(searching: false);
+    return ValueListenableBuilder<bool>(
+      valueListenable: search.isOpen,
+      builder: (context, isOpen, _) => _animatedAppBar(searching: isOpen),
+    );
+  }
+
+  Widget _animatedAppBar({required bool searching}) {
+    // The bar must stay reachable while the user searches, even if the list
+    // underneath scrolls and the scroll behavior would hide it.
+    final hidden =
+        _scrollBehavior == AppBarScrollBehavior.hideAll &&
+        !_isAppBarVisible &&
+        !searching;
+    return ExcludeSemantics(
+      excluding: hidden,
+      child: IgnorePointer(
+        ignoring: hidden,
+        child: AnimatedSlide(
+          offset: hidden ? const Offset(0, -1.2) : Offset.zero,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          child: AnimatedOpacity(
+            opacity: hidden ? 0 : 1,
+            duration: const Duration(milliseconds: 200),
+            child: RepaintBoundary(
+              child: FrostedAppBar(
+                title: widget.title,
+                titleWidget: widget.titleWidget,
+                actions: widget.actions,
+                backAction: widget.backAction,
+                search: widget.search,
+                searchHint: widget.searchHint,
+                searchOptions: widget.searchOptions,
+                titleCollapsed:
+                    _scrollBehavior == AppBarScrollBehavior.collapseTitle &&
+                    !_isAppBarVisible,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -216,50 +288,7 @@ class _BaseWidgetState extends State<BaseWidget> {
             ),
           // Default floating primary appbar
           if (!widget.isHideAppbar && widget.appbar == null)
-            Positioned(
-              top: 0,
-              right: 0,
-              left: 0,
-              child: ExcludeSemantics(
-                excluding:
-                    _scrollBehavior == AppBarScrollBehavior.hideAll &&
-                    !_isAppBarVisible,
-                child: IgnorePointer(
-                  ignoring:
-                      _scrollBehavior == AppBarScrollBehavior.hideAll &&
-                      !_isAppBarVisible,
-                  child: AnimatedSlide(
-                    offset:
-                        _scrollBehavior == AppBarScrollBehavior.hideAll &&
-                            !_isAppBarVisible
-                        ? const Offset(0, -1.2)
-                        : Offset.zero,
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOut,
-                    child: AnimatedOpacity(
-                      opacity:
-                          _scrollBehavior == AppBarScrollBehavior.hideAll &&
-                              !_isAppBarVisible
-                          ? 0
-                          : 1,
-                      duration: const Duration(milliseconds: 200),
-                      child: RepaintBoundary(
-                        child: FrostedAppBar(
-                          title: widget.title,
-                          titleWidget: widget.titleWidget,
-                          actions: widget.actions,
-                          backAction: widget.backAction,
-                          titleCollapsed:
-                              _scrollBehavior ==
-                                  AppBarScrollBehavior.collapseTitle &&
-                              !_isAppBarVisible,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            Positioned(top: 0, right: 0, left: 0, child: _buildDefaultAppBar()),
         ],
       ),
     );

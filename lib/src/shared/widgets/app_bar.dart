@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:frosted_ui_kit/src/core/l10n/arb/app_localizations.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/buttons.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/cards.dart';
+import 'package:frosted_ui_kit/src/shared/widgets/search.dart';
+import 'package:frosted_ui_kit/src/shared/widgets/search_field.dart';
+import 'package:frosted_ui_kit/src/shared/widgets/search_options.dart';
 import 'package:frosted_ui_kit/src/utils/frosted_theme.dart';
 
 /// Controls how the default app bar reacts to body scrolling.
@@ -16,6 +20,19 @@ enum AppBarScrollBehavior {
 }
 
 /// A modern, glassmorphic primary application bar with auto-fitting title and end-aligned actions.
+///
+/// ## Search
+///
+/// Pass a [FrostedSearchController] as [search] to add a standard page search:
+///
+/// - the bar adds a search button to its trailing actions (first by default;
+///   see [FrostedSearchOptions.buttonPlacement]);
+/// - while the search is open, the field replaces the title inside the same
+///   glass card (so there is still a single backdrop blur), the other actions
+///   give way to a close button, and the system back gesture closes the search
+///   before the page is left;
+/// - typing never rebuilds the page: the controller debounces the query and
+///   reports it through [FrostedSearchController.onQuery].
 class FrostedAppBar extends StatelessWidget
     with Buttons, Cards
     implements PreferredSizeWidget {
@@ -28,6 +45,9 @@ class FrostedAppBar extends StatelessWidget
     this.actions,
     this.backAction,
     this.titleCollapsed = false,
+    this.search,
+    this.searchHint,
+    this.searchOptions = const FrostedSearchOptions(),
     this.sigmaX,
     this.sigmaY,
     this.glassColor,
@@ -52,11 +72,33 @@ class FrostedAppBar extends StatelessWidget
 
   /// Whether the title content should be visually collapsed.
   ///
-  /// Leading and action widgets remain available when this is true.
+  /// Leading and action widgets remain available when this is true. The title
+  /// is never collapsed while the [search] field is open.
   final bool titleCollapsed;
 
   /// List of trailing action widgets positioned on the far right.
   final List<Widget>? actions;
+
+  /// Turns the page search on.
+  ///
+  /// When non-null the bar shows a search button before [actions]; see the
+  /// class documentation for the complete behavior. The page owns the
+  /// controller and must dispose it.
+  final FrostedSearchController? search;
+
+  /// Placeholder of the search field.
+  ///
+  /// Resolution order: this value, then [FrostedSearchOptions.hint], then the
+  /// localized "Search" string of the package. An empty string shows no
+  /// placeholder.
+  final String? searchHint;
+
+  /// Optional presentation settings of the search: icons, tooltips, button
+  /// placement, custom buttons, text styles, and keyboard behavior.
+  ///
+  /// Every field is optional; the defaults are used for anything left unset.
+  /// Ignored when [search] is null.
+  final FrostedSearchOptions searchOptions;
 
   /// Horizontal backdrop blur intensity (defaults to 6.0).
   final double? sigmaX;
@@ -87,11 +129,29 @@ class FrostedAppBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final controller = search;
+    if (controller == null) return _buildBar(context, searching: false);
+    // Only the bar listens: opening or closing the search never rebuilds the
+    // page body.
+    return ValueListenableBuilder<bool>(
+      valueListenable: controller.isOpen,
+      builder: (context, isOpen, _) => PopScope(
+        canPop: !isOpen,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) controller.close();
+        },
+        child: _buildBar(context, searching: isOpen),
+      ),
+    );
+  }
+
+  Widget _buildBar(BuildContext context, {required bool searching}) {
     final theme = Theme.of(context);
     final defaultTitleColor = theme.brightness == Brightness.dark
         ? Colors.white.withValues(alpha: 0.08)
         : Colors.white.withValues(alpha: 0.20);
     final canPop = Navigator.of(context).canPop();
+    final collapsed = titleCollapsed && !searching;
     return SafeArea(
       top: true,
       bottom: false,
@@ -114,14 +174,21 @@ class FrostedAppBar extends StatelessWidget
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     spacing: 8,
                     children: [
-                      if (titleWidget != null)
+                      if (searching)
+                        Flexible(
+                          child: _buildSearchSurface(
+                            context,
+                            defaultTitleColor,
+                          ),
+                        )
+                      else if (titleWidget != null)
                         Flexible(
                           fit: FlexFit.loose,
                           child: AnimatedOpacity(
-                            opacity: titleCollapsed ? 0 : 1,
+                            opacity: collapsed ? 0 : 1,
                             duration: const Duration(milliseconds: 180),
                             child: ExcludeSemantics(
-                              excluding: titleCollapsed,
+                              excluding: collapsed,
                               child: titleWidget!,
                             ),
                           ),
@@ -130,10 +197,10 @@ class FrostedAppBar extends StatelessWidget
                         Flexible(
                           fit: FlexFit.loose,
                           child: AnimatedOpacity(
-                            opacity: titleCollapsed ? 0 : 1,
+                            opacity: collapsed ? 0 : 1,
                             duration: const Duration(milliseconds: 180),
                             child: ExcludeSemantics(
-                              excluding: titleCollapsed,
+                              excluding: collapsed,
                               child: blurredCard(
                                 padding:
                                     padding ??
@@ -171,12 +238,7 @@ class FrostedAppBar extends StatelessWidget
                         )
                       else
                         const SizedBox.shrink(),
-                      if (actions != null && actions!.isNotEmpty)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 8,
-                          children: actions!,
-                        ),
+                      ..._buildTrailing(context, searching: searching),
                     ],
                   ),
                 ),
@@ -186,5 +248,95 @@ class FrostedAppBar extends StatelessWidget
         ),
       ),
     );
+  }
+
+  /// The glass card that holds the search field.
+  ///
+  /// It reuses the exact surface of the title card, and the field fades in once
+  /// when it is mounted. Nothing animates after that, so typing costs no extra
+  /// frames.
+  Widget _buildSearchSurface(BuildContext context, Color defaultColor) {
+    final l10n = FrostedAppLocalizations.of(context);
+    final fade = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 160);
+    return blurredCard(
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 14),
+      margin: margin,
+      borderRadius: borderRadius,
+      border: border,
+      sigmaX: sigmaX ?? FrostedThemeData.of(context).appBarBlur,
+      sigmaY: sigmaY ?? FrostedThemeData.of(context).appBarBlur,
+      color: glassColor ?? defaultColor,
+      boxShadow: boxShadow,
+      height: 48,
+      context: context,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: fade,
+        builder: (context, opacity, child) =>
+            Opacity(opacity: opacity, child: child),
+        child: FrostedSearchField(
+          controller: search!,
+          hint:
+              searchHint ?? searchOptions.hint ?? l10n?.searchHint ?? 'Search',
+          clearTooltip:
+              searchOptions.clearTooltip ?? l10n?.searchClear ?? 'Clear search',
+          options: searchOptions,
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildTrailing(BuildContext context, {required bool searching}) {
+    final controller = search;
+    final l10n = FrostedAppLocalizations.of(context);
+    if (searching) {
+      final builder = searchOptions.closeButtonBuilder;
+      if (builder != null) return [builder(context, controller!.close)];
+      final label =
+          searchOptions.closeTooltip ?? l10n?.searchClose ?? 'Close search';
+      return [
+        circleButton(
+          context: context,
+          icon: searchOptions.closeIcon ?? Icons.close_rounded,
+          onPressed: controller!.close,
+          tooltip: label,
+          semanticLabel: label,
+        ),
+      ];
+    }
+    final hasActions = actions != null && actions!.isNotEmpty;
+    if (controller == null && !hasActions) return const [];
+
+    Widget? searchButton;
+    if (controller != null) {
+      final builder = searchOptions.searchButtonBuilder;
+      if (builder != null) {
+        searchButton = builder(context, controller.open);
+      } else {
+        final label = searchOptions.openTooltip ?? l10n?.searchOpen ?? 'Search';
+        searchButton = circleButton(
+          context: context,
+          icon: searchOptions.searchIcon ?? Icons.search_rounded,
+          onPressed: controller.open,
+          tooltip: label,
+          semanticLabel: label,
+        );
+      }
+    }
+    final placeFirst =
+        searchOptions.buttonPlacement == FrostedSearchButtonPlacement.first;
+    return [
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          if (searchButton != null && placeFirst) searchButton,
+          if (hasActions) ...actions!,
+          if (searchButton != null && !placeFirst) searchButton,
+        ],
+      ),
+    ];
   }
 }

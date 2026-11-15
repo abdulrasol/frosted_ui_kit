@@ -19,7 +19,8 @@ Welcome to the **`frosted_ui_kit`** Widget Catalog and Technical API Index. This
 | **Bottom Sheets** | `bottom_sheet.dart` | `AppBottomSheet` | `showAppBottomSheet` | Modal bottom sheet with backdrop blur filter and drag indicator. |
 | **Dialogs** | `dialogs.dart` | `AppDialog` | `showAppWarningDialog`, `showAppErrorDialog`, `showAppInputDialog` | Pop-up glassmorphic dialogs for warnings, errors, and input prompts. |
 | **List Tiles** | `list_tile.dart` | `FrostedListSection` | *N/A* | Grouped, glassmorphic settings-style lists with integrated dividers. |
-| **App Bars** | `app_bar.dart` | `FrostedAppBar` | *N/A* | Modern, glassmorphic primary application bar with auto-fitting title. |
+| **App Bars** | `app_bar.dart` | `FrostedAppBar` | *N/A* | Modern, glassmorphic primary application bar with auto-fitting title and opt-in page search. |
+| **Page Search** | `search.dart`, `search_options.dart`, `search_field.dart` | `FrostedSearchController`, `FrostedSearchOptions`, `FrostedSearchField` | *N/A* | Debounced search button and field inside the app bar. See [FROSTED_SEARCH.md](FROSTED_SEARCH.md). |
 | **Navigation Bars** | `navigation_bar.dart` | `FrostedNavigationButtomBar`, `FrostedNavbarController` | *N/A* | Glassmorphic bottom navigation bar with animated tab selection. |
 | **Screen Layout** | `base_widget.dart` | `BaseWidget` | *Scaffold Wrapper* | Screen wrapper providing integrated `FrostedAppBar` and `FrostedNavigationButtomBar`. |
 | **Auth Feature** | `features/auth/` | `AuthScreen`, `AuthController` | *Complete Flow* | Pure UI authentication screens (`login`, `register`, `reset`, `verify`). |
@@ -566,6 +567,9 @@ Screen scaffold wrapper ensuring consistent layout padding, safe areas, and a fl
 | `titleWidget` | `Widget?` | `null` | Custom title content for the default app bar. |
 | `showStatusBarGradient` | `bool` | `true` | Adds a theme-aware status-bar gradient: dark scaffold tint in dark mode and a subtle black-to-transparent tint in light mode. |
 | `bottomNavigationBar` | `Widget?` | `null` | Optional bottom bar component. |
+| `search` | `FrostedSearchController?` | `null` | Adds a search button to the default app bar and swaps the title for a search field while open. The bar stays visible while searching. See [FROSTED_SEARCH.md](FROSTED_SEARCH.md). |
+| `searchHint` | `String?` | localized "Search" | Placeholder (helper text) of the search field. Empty string shows none. |
+| `searchOptions` | `FrostedSearchOptions` | `FrostedSearchOptions()` | Optional icons, tooltips, hint, button placement, custom buttons, text styles, and keyboard settings of the search. Every field is optional. |
 
 #### API & Key Parameters (`FrostedNavigationButtomBar`):
 | Parameter | Type | Default | Description |

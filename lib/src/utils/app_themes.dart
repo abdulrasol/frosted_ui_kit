@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'frosted_theme.dart';
 
 /// Centralized application theme configuration class.

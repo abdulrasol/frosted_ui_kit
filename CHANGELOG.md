@@ -1,3 +1,26 @@
+## 2.1.0
+
+* **Feature**: Added a standard page search for the app bar. Pass a
+  `FrostedSearchController` as `search` (and optionally `searchHint`) to
+  `BaseWidget` or `FrostedAppBar`: the bar adds a search button as its first
+  action, the field replaces the title inside the same glass card (no extra
+  backdrop blur), the system back gesture closes the search first, and
+  `BaseWidget` keeps the bar visible while searching even with `hideAll` or
+  `collapseTitle`.
+* **Customization**: Every part of the search is optional through
+  `FrostedSearchOptions`: placeholder, icons (open, close, field, clear),
+  tooltips, hiding the field icon or clear button, button placement
+  (`first`/`last`), fully custom open/close buttons, text and hint styles, and
+  keyboard settings. `FrostedSearchController(autofocus:)` controls whether
+  opening raises the keyboard.
+* **Performance**: The controller debounces typing with one `Timer`, reports the
+  trimmed query only when it changed, and exposes `isOpen`, `hasText`, and
+  `textDirection` as `ValueNotifier`s, so typing never rebuilds the page.
+* **Localization**: Added `searchHint`, `searchOpen`, `searchClose`, and
+  `searchClear` in English and Arabic.
+* **Docs/Example**: Added `doc/FROSTED_SEARCH.md` and the **Search** page in the
+  example catalog.
+
 ## 2.0.3
 
 * Migrated Cupertino component imports to `package:cupertino_ui` to ensure seamless compatibility with Flutter 3.50+ on CI runners.

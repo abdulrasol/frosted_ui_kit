@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'glass_backdrop.dart';
+
 import 'package:frosted_ui_kit/src/utils/frosted_performance.dart';
 import 'package:frosted_ui_kit/src/utils/app_themes.dart';
 import 'package:frosted_ui_kit/src/utils/frosted_theme.dart';

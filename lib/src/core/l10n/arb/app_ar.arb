@@ -50,5 +50,9 @@
   "asyncExampleRequestRejected": "تم رفض الطلب التجريبي",
   "asyncTapAgainToRetry": "اضغط مجدداً لإعادة المحاولة",
   "manualControllerApi": "واجهة التحكم اليدوي",
-  "manualControllerDescription": "استخدم وحدة التحكم فقط عندما يحتاج التطبيق إلى إدارة كل حالة بشكل صريح."
+  "manualControllerDescription": "استخدم وحدة التحكم فقط عندما يحتاج التطبيق إلى إدارة كل حالة بشكل صريح.",
+  "searchHint": "بحث",
+  "searchOpen": "بحث",
+  "searchClose": "إغلاق البحث",
+  "searchClear": "مسح البحث"
 }

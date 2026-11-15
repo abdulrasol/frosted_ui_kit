@@ -43,7 +43,8 @@ Use this index when you are looking for a specific UI pattern:
 | Area | Ready-to-use API | What it provides |
 | --- | --- | --- |
 | Screen layout | `BaseWidget` | Scaffold wrapper, safe spacing, floating app bar, optional scroll behavior, status-bar treatment, and navigation bar integration. |
-| App bar | `FrostedAppBar` | Floating glass title bar with leading/trailing actions and scroll-aware hide/collapse behavior. |
+| App bar | `FrostedAppBar` | Floating glass title bar with leading/trailing actions, scroll-aware hide/collapse behavior, and an opt-in page search. |
+| Page search | `FrostedSearchController` | Search button and field inside the app bar with debounced, de-duplicated queries, no page rebuilds while typing, and every icon, text, and button optional through `FrostedSearchOptions`. See [Page Search](doc/FROSTED_SEARCH.md). |
 | Bottom navigation | `FrostedNavigationBottomBar`, `FrostedNavbarItem`, `FrostedNavbarController` | Floating navigation with active-state animation and badges. The historical `FrostedNavigationButtomBar` name remains available. |
 | Cards and surfaces | `BlurredCard`, `GlassBackdrop`, `FrostedAdaptiveSurfaceLayout` | Shared glass surfaces, backdrop treatment, and responsive modal surface layout. |
 | Buttons | `FrostedButton`, `FrostedIconButton`, `AppButton`, `CircleButton`, `AppFloatingActionButton` | Primary, secondary, outlined, glass, water-drop, selected, disabled, loading, and destructive actions. |
@@ -82,7 +83,7 @@ Add `frosted_ui_kit` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  frosted_ui_kit: ^2.0.0
+  frosted_ui_kit: ^2.1.0
 ```
 
 Import the package:

@@ -50,5 +50,9 @@
   "asyncExampleRequestRejected": "Example request rejected",
   "asyncTapAgainToRetry": "Tap again to retry",
   "manualControllerApi": "Manual Controller API",
-  "manualControllerDescription": "Use the controller only when application code must drive every state explicitly."
+  "manualControllerDescription": "Use the controller only when application code must drive every state explicitly.",
+  "searchHint": "Search",
+  "searchOpen": "Search",
+  "searchClose": "Close search",
+  "searchClear": "Clear search"
 }
