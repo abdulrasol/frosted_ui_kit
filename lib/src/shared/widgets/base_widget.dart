@@ -1,6 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui_kit/frosted_ui_kit.dart';
 
+/// Defines the visual point at which the top gradient begins fading.
+enum StatusBarGradientAnchor {
+  /// Starts fading immediately from the top of the screen.
+  screenTop,
+
+  /// Keeps the gradient stronger until the top of the app bar.
+  appBarTop,
+
+  /// Keeps the gradient stronger until the middle of the app bar.
+  appBarCenter,
+
+  /// Keeps the gradient stronger until the bottom edge of the app bar.
+  appBarBottom,
+}
+
 /// A foundational screen wrapper widget providing a consistent layout structure.
 ///
 /// Wraps the content in a [Scaffold] and automatically adds a [FrostedAppBar]
@@ -18,6 +33,10 @@ class BaseWidget extends StatefulWidget {
     this.hideAfter = 16,
     this.showAfter = 8,
     this.showStatusBarGradient = true,
+    this.statusBarGradientAnchor = StatusBarGradientAnchor.screenTop,
+    this.statusBarGradientHeight,
+    this.statusBarGradientOpacity = 1,
+    this.statusBarGradientColor,
     this.title,
     this.titleWidget,
     this.actions,
@@ -69,6 +88,23 @@ class BaseWidget extends StatefulWidget {
   /// fading to transparency below the header. This separates system icons
   /// from content scrolling underneath without adding a milky light layer.
   final bool showStatusBarGradient;
+
+  /// Controls where the gradient starts fading relative to the app bar.
+  ///
+  /// The default is [StatusBarGradientAnchor.screenTop], which preserves the
+  /// original top-of-screen gradient behavior. The app-bar-relative anchors
+  /// are opt-in and never selected automatically.
+  final StatusBarGradientAnchor statusBarGradientAnchor;
+
+  /// Height of the gradient overlay. When null, it covers the status bar,
+  /// toolbar, and a small content buffer.
+  final double? statusBarGradientHeight;
+
+  /// Multiplier applied to the gradient colors, from `0` to `1`.
+  final double statusBarGradientOpacity;
+
+  /// Optional tint for the gradient. Theme-aware defaults are used when null.
+  final Color? statusBarGradientColor;
 
   /// Optional floating action button displayed on the scaffold.
   final Widget? floatingActionButton;
@@ -236,15 +272,31 @@ class _BaseWidgetState extends State<BaseWidget> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final statusBarHeight = MediaQuery.paddingOf(context).top;
+    final defaultGradientHeight = statusBarHeight + kToolbarHeight + 16;
+    final gradientHeight =
+        widget.statusBarGradientHeight ?? defaultGradientHeight;
+    final anchorPoint = switch (widget.statusBarGradientAnchor) {
+      StatusBarGradientAnchor.screenTop => 0.0,
+      StatusBarGradientAnchor.appBarTop => statusBarHeight / gradientHeight,
+      StatusBarGradientAnchor.appBarCenter =>
+        (statusBarHeight + kToolbarHeight / 2) / gradientHeight,
+      StatusBarGradientAnchor.appBarBottom =>
+        (statusBarHeight + kToolbarHeight) / gradientHeight,
+    }.clamp(0.0, 1.0);
+    final gradientOpacity = widget.statusBarGradientOpacity.clamp(0.0, 1.0);
+    final baseGradientColor =
+        widget.statusBarGradientColor ??
+        (isDark ? theme.scaffoldBackgroundColor : Colors.black);
     final statusBarGradientColors = isDark
         ? [
-            theme.scaffoldBackgroundColor.withValues(alpha: 0.92),
-            theme.scaffoldBackgroundColor.withValues(alpha: 0.52),
+            baseGradientColor.withValues(alpha: 0.92 * gradientOpacity),
+            baseGradientColor.withValues(alpha: 0.52 * gradientOpacity),
             Colors.transparent,
           ]
         : [
-            Colors.black.withValues(alpha: 0.50),
-            Colors.black.withValues(alpha: 0.40),
+            baseGradientColor.withValues(alpha: 0.50 * gradientOpacity),
+            baseGradientColor.withValues(alpha: 0.40 * gradientOpacity),
             Colors.transparent,
           ];
     return Scaffold(
@@ -271,7 +323,7 @@ class _BaseWidgetState extends State<BaseWidget> {
               top: 0,
               left: 0,
               right: 0,
-              height: MediaQuery.paddingOf(context).top + kToolbarHeight + 16,
+              height: gradientHeight,
               child: IgnorePointer(
                 child: DecoratedBox(
                   key: const ValueKey('base-widget-status-bar-gradient'),
@@ -280,7 +332,7 @@ class _BaseWidgetState extends State<BaseWidget> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: statusBarGradientColors,
-                      stops: const [0, 0.42, 1],
+                      stops: [0, anchorPoint, 1],
                     ),
                   ),
                 ),

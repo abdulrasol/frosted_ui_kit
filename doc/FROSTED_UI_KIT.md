@@ -566,10 +566,27 @@ Screen scaffold wrapper ensuring consistent layout padding, safe areas, and a fl
 | `hideAfter` / `showAfter` | `double` | `16` / `8` | Hysteresis distances in logical pixels used to prevent flickering. |
 | `titleWidget` | `Widget?` | `null` | Custom title content for the default app bar. |
 | `showStatusBarGradient` | `bool` | `true` | Adds a theme-aware status-bar gradient: dark scaffold tint in dark mode and a subtle black-to-transparent tint in light mode. |
+| `statusBarGradientAnchor` | `StatusBarGradientAnchor` | `screenTop` | Selects where the gradient begins fading: `screenTop`, `appBarTop`, `appBarCenter`, or `appBarBottom`. |
+| `statusBarGradientHeight` | `double?` | automatic | Overrides the gradient height. The default covers the safe-area status bar, toolbar, and a small content buffer. |
+| `statusBarGradientOpacity` | `double` | `1` | Scales the gradient strength between `0` and `1`. |
+| `statusBarGradientColor` | `Color?` | theme-aware | Overrides the default theme-aware gradient tint. |
 | `bottomNavigationBar` | `Widget?` | `null` | Optional bottom bar component. |
 | `search` | `FrostedSearchController?` | `null` | Adds a search button to the default app bar and swaps the title for a search field while open. The bar stays visible while searching. See [FROSTED_SEARCH.md](FROSTED_SEARCH.md). |
 | `searchHint` | `String?` | localized "Search" | Placeholder (helper text) of the search field. Empty string shows none. |
 | `searchOptions` | `FrostedSearchOptions` | `FrostedSearchOptions()` | Optional icons, tooltips, hint, button placement, custom buttons, text styles, and keyboard settings of the search. Every field is optional. |
+
+Example for a gradient that remains stronger through the app bar and fades below
+its bottom edge:
+
+```dart
+BaseWidget(
+  title: 'Settings',
+  statusBarGradientAnchor: StatusBarGradientAnchor.appBarBottom,
+  statusBarGradientHeight: 128,
+  statusBarGradientOpacity: 0.85,
+  child: content,
+)
+```
 
 #### API & Key Parameters (`FrostedNavigationButtomBar`):
 | Parameter | Type | Default | Description |

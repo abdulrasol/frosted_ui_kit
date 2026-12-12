@@ -1,3 +1,10 @@
+## 2.2.0
+
+* **Feature**: `BaseWidget` can now shape its top gradient with
+  `statusBarGradientAnchor` (`screenTop`, `appBarTop`, `appBarCenter`,
+  `appBarBottom`), `statusBarGradientHeight`, `statusBarGradientOpacity` and
+  `statusBarGradientColor`. Defaults keep the previous look.
+
 ## 2.1.0
 
 * **Feature**: Added a standard page search for the app bar. Pass a
