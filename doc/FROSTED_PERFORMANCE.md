@@ -17,11 +17,55 @@ FrostedPerformance.fromData(
 |---|---:|---:|---|
 | `full` | Enabled | `1.0` | Flagship devices and desktop |
 | `balanced` | Enabled | `0.5` | General mobile default |
-| `lite` | Disabled | `1.0` | Low-end devices and reduced transparency |
+| `lite` | Disabled | `1.0` | Low-end devices |
+| `android` | Disabled | `1.0` | Scrolling-heavy Android screens |
+| `solid` | Disabled, opaque | `1.0` | Strong contrast, nothing shows through |
 
 `lite` removes `BackdropFilter` entirely. It keeps the same layout, surface
 geometry, interaction, borders, and translucent fallback fill, so changing
 the policy does not cause a layout shift.
+
+## Automatic mode
+
+`FrostedAutoPerformance` measures how long frames take to draw. When more than 20% of 60
+frames miss the display's budget, it steps from `full` to `balanced`, then to `lite`. It never
+steps back up during a session, so the look does not flicker.
+
+```dart
+FrostedAutoPerformance(
+  initial: savedMode, // Optional. Android starts at balanced, others at full.
+  onChanged: saveMode,
+  child: const MaterialApp(home: HomePage()),
+)
+```
+
+It measures only in profile and release builds.
+
+## Cheaper content
+
+| Situation | Use | Effect |
+| --- | --- | --- |
+| Cards, chips or tiles that do not overlap | `FrostedGlassGroup` | All of them share one blur |
+| Long lists, or scrolling is still slow | `FrostedSolidScope` | No blur; cards are drawn solid |
+
+```dart
+BaseWidget(
+  title: 'Photos',
+  child: FrostedGlassGroup(child: ListView(children: cards)),
+)
+```
+
+A test keeps a sample page like this, with an app bar, eight cards and a bottom bar, at
+three blurs. Before 2.3 it needed one per surface.
+
+Do not wrap glass in `Opacity`, `AnimatedOpacity` or `FadeTransition`: each frame then needs
+an extra layer. Slide or scale it, as the app bar does.
+
+## High contrast
+
+When the platform asks for high contrast, every surface turns solid, whatever the scope
+says. On iOS this is "Increase Contrast". Flutter does not report "Reduce Transparency",
+so offer `FrostedPerformance.solid` as an app setting if your users need it.
 
 ## Component contract
 
@@ -63,7 +107,7 @@ class AppRoot extends StatelessWidget {
 }
 ```
 
-Use `lite` when the platform requests reduced transparency, when sustained
+Use `lite` when sustained
 raster work is too high, or on low-end hardware. Use `balanced` before choosing
 `full` as the default for a broad mobile audience.
 
@@ -111,6 +155,12 @@ FrostedPerformance.fromData(
 
 Use `balanced` when reduced blur is acceptable, and use `full` only when the
 device and screen can sustain the additional raster work.
+
+## Status of the 2.3 changes
+
+The grouped blur, two strengths and solid scope are covered by tests that count blurs.
+They have not been measured on a phone yet. The numbers below are from before 2.3. The
+target is fewer than 11 of 32 missed frames in `balanced` on the same Xiaomi device.
 
 ## Android baseline (2026-11-08)
 

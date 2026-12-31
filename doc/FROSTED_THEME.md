@@ -42,15 +42,21 @@ The resolution order is local widget color, role token, then ColorScheme.
 Disabled colors derive from `onSurface`; interaction overlays derive from the
 resolved role accent.
 
-Component blur defaults preserve existing appearances: inputBlur 10, tabsBlur
-10, sheetBlur 15, navigationBlur 20. For a lighter recipe:
+Since 2.3.0 the blur tokens default to two strengths. Controls and cards (`glassBlur`,
+`appBarBlur`, `inputBlur`, `tabsBlur`) use `FrostedThemeData.controlBlur`, 8. Bars,
+sheets and dialogs use `FrostedThemeData.overlayBlur`, 16. Surfaces share a blur only
+when their strength is identical, so change tokens of the same group together. For a
+lighter recipe:
 
 ```dart
 const FrostedThemeData(
+  glassBlur: 4,
+  appBarBlur: 4,
   inputBlur: 4,
   tabsBlur: 4,
   sheetBlur: 8,
-  navigationBlur: 6,
+  dialogBlur: 8,
+  navigationBlur: 8,
 )
 ```
 

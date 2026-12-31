@@ -15,8 +15,9 @@ A private inherited marker prevents a nested kit surface from adding a second
 blur when an ancestor already filters its backdrop. This intentionally changes
 stacked glass: an input inside a glass dialog uses the dialog's blur, keeping its
 own tint and border. Nested stronger blur is not independently applied.
-Independent siblings keep separate filters; overlapping siblings are not given
-a shared BackdropKey, which could produce incorrect compositing.
+Independent siblings keep separate filters unless they are inside a
+`FrostedGlassGroup`. The app bar groups its own title and buttons. Overlapping
+siblings must not share a group: the upper one would not blur the lower one.
 
 Animated child content stays in its original layer order. Moving it or adding
 raster boundaries requires profile measurements, tracked in P1. Dialog entrance
@@ -29,10 +30,11 @@ render-tree behavior and visual regression protection, not a measured FPS gain.
 
 ## Rendering mode precedence
 
-1. Global disabled blur or zero scale disables every kit backdrop.
-2. A card with `disableBlur: true` remains unblurred.
-3. An explicit Full or Balanced scope enables all glass surfaces on every platform.
-4. Without a scope, Android uses alpha transparency; other platforms use blur.
+1. High contrast, `FrostedSolidScope` or `opaque: true` draws every surface solid.
+2. Global disabled blur or zero scale disables every kit backdrop.
+3. A card with `disableBlur: true` remains unblurred.
+4. An explicit Full or Balanced scope enables all glass surfaces on every platform.
+5. Without a scope, Android uses alpha transparency; other platforms use blur.
    A card may opt in with `disableBlur: false`.
 
 The same policy covers cards, app-bar titles, navigation bars, glass and
@@ -40,7 +42,7 @@ water-drop buttons, FABs, glass loading buttons, text fields, tabs, list
 sections, bottom sheets and dialogs. Solid/outlined/text button styles,
 non-glass inputs, badges, separators and stepper connectors remain intentional
 non-backdrop decorations. Alpha blending is still present in Lite: it is not
-an opaque or reduced-transparency accessibility mode.
+an opaque mode. Use `FrostedPerformance.solid` for that.
 
 `FrostedPerformance` is an `InheritedTheme`, so Flutter captures a local scope
 when opening a dialog or bottom sheet. Captured local settings are a snapshot

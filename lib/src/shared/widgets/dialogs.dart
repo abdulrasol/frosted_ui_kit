@@ -68,10 +68,10 @@ class AppDialog extends StatelessWidget with Cards {
           : tokens.motionDuration,
       curve: Curves.easeOutCubic,
       tween: Tween(begin: 0.96, end: 1),
-      builder: (context, scale, dialog) => Opacity(
-        opacity: ((scale - 0.96) / 0.04).clamp(0, 1),
-        child: Transform.scale(scale: scale, child: dialog),
-      ),
+      // Scales only: the dialog route already fades, and a second fade around
+      // glass costs an extra layer.
+      builder: (context, scale, dialog) =>
+          Transform.scale(scale: scale, child: dialog),
       child: Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,

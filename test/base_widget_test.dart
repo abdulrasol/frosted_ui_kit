@@ -75,9 +75,10 @@ void main() {
         axisDirection: AxisDirection.down,
         devicePixelRatio: 1,
       );
-      double opacity() => tester
-          .widget<AnimatedOpacity>(find.byType(AnimatedOpacity).first)
-          .opacity;
+      double slide() => tester
+          .widget<AnimatedSlide>(find.byType(AnimatedSlide).first)
+          .offset
+          .dy;
       for (final position in [0.0, -10.0, -30.0, -5.0, 0.0, 3.0, 0.0]) {
         UserScrollNotification(
           metrics: metrics(position),
@@ -90,7 +91,7 @@ void main() {
           scrollDelta: 30,
         ).dispatch(scrollContext);
         await tester.pump();
-        expect(opacity(), 1);
+        expect(slide(), 0);
       }
       // A direction alone is insufficient; actual in-range movement is required.
       UserScrollNotification(
@@ -104,28 +105,28 @@ void main() {
         scrollDelta: 10,
       ).dispatch(scrollContext);
       await tester.pump();
-      expect(opacity(), 1);
+      expect(slide(), 0);
       ScrollUpdateNotification(
         metrics: metrics(110),
         context: scrollContext,
         scrollDelta: 10,
       ).dispatch(scrollContext);
       await tester.pump();
-      expect(opacity(), 0);
+      expect(slide(), lessThan(-1));
       ScrollUpdateNotification(
         metrics: metrics(1005),
         context: scrollContext,
         scrollDelta: -40,
       ).dispatch(scrollContext);
       await tester.pump();
-      expect(opacity(), 0);
+      expect(slide(), lessThan(-1));
       ScrollUpdateNotification(
         metrics: metrics(0),
         context: scrollContext,
         scrollDelta: -10,
       ).dispatch(scrollContext);
       await tester.pump();
-      expect(opacity(), 1);
+      expect(slide(), 0);
     },
   );
 
@@ -135,10 +136,10 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -200));
       await tester.pump();
 
-      final opacity = tester.widget<AnimatedOpacity>(
-        find.byType(AnimatedOpacity).first,
+      final slide = tester.widget<AnimatedSlide>(
+        find.byType(AnimatedSlide).first,
       );
-      expect(opacity.opacity, 1);
+      expect(slide.offset, Offset.zero);
     });
 
     testWidgets('hides on downward scroll and shows on upward scroll', (
@@ -148,17 +149,17 @@ void main() {
 
       await tester.drag(find.byType(ListView), const Offset(0, -200));
       await tester.pump();
-      final hiddenOpacity = tester.widget<AnimatedOpacity>(
-        find.byType(AnimatedOpacity).first,
+      final hiddenSlide = tester.widget<AnimatedSlide>(
+        find.byType(AnimatedSlide).first,
       );
-      expect(hiddenOpacity.opacity, 0);
+      expect(hiddenSlide.offset.dy, lessThan(-1));
 
       await tester.drag(find.byType(ListView), const Offset(0, 50));
       await tester.pump();
-      final visibleOpacity = tester.widget<AnimatedOpacity>(
-        find.byType(AnimatedOpacity).first,
+      final visibleSlide = tester.widget<AnimatedSlide>(
+        find.byType(AnimatedSlide).first,
       );
-      expect(visibleOpacity.opacity, 1);
+      expect(visibleSlide.offset, Offset.zero);
     });
 
     testWidgets('collapses only the title when configured', (tester) async {
@@ -181,10 +182,8 @@ void main() {
 
       expect(find.byType(FrostedAppBar), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back), findsNothing);
-      final titleOpacity = tester.widget<AnimatedOpacity>(
-        find.byType(AnimatedOpacity).last,
-      );
-      expect(titleOpacity.opacity, 0);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(find.text('Details')).dy, lessThan(0));
     });
 
     testWidgets('does not hide when scrolling at the top', (tester) async {
@@ -192,10 +191,10 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, 1));
       await tester.pump();
 
-      final opacity = tester.widget<AnimatedOpacity>(
-        find.byType(AnimatedOpacity).first,
+      final slide = tester.widget<AnimatedSlide>(
+        find.byType(AnimatedSlide).first,
       );
-      expect(opacity.opacity, 1);
+      expect(slide.offset, Offset.zero);
     });
 
     testWidgets('stays hidden when downward scrolling settles at the bottom', (
@@ -206,17 +205,17 @@ void main() {
       await tester.fling(find.byType(ListView), const Offset(0, -4000), 6000);
       await tester.pumpAndSettle();
 
-      final hiddenOpacity = tester.widget<AnimatedOpacity>(
-        find.byType(AnimatedOpacity).first,
+      final hiddenSlide = tester.widget<AnimatedSlide>(
+        find.byType(AnimatedSlide).first,
       );
-      expect(hiddenOpacity.opacity, 0);
+      expect(hiddenSlide.offset.dy, lessThan(-1));
 
       await tester.drag(find.byType(ListView), const Offset(0, 50));
       await tester.pump();
-      final visibleOpacity = tester.widget<AnimatedOpacity>(
-        find.byType(AnimatedOpacity).first,
+      final visibleSlide = tester.widget<AnimatedSlide>(
+        find.byType(AnimatedSlide).first,
       );
-      expect(visibleOpacity.opacity, 1);
+      expect(visibleSlide.offset, Offset.zero);
     });
   });
 }

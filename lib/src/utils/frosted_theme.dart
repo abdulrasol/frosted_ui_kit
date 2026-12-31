@@ -23,13 +23,13 @@ class FrostedThemeData extends ThemeExtension<FrostedThemeData> {
     this.dialogRadius = 24,
     this.surfaceRadius = 50,
     this.dialogOpacity = .88,
-    this.dialogBlur = 12,
-    this.glassBlur = 5,
-    this.appBarBlur = 6,
-    this.inputBlur = 10,
-    this.tabsBlur = 10,
-    this.sheetBlur = 15,
-    this.navigationBlur = 20,
+    this.dialogBlur = overlayBlur,
+    this.glassBlur = controlBlur,
+    this.appBarBlur = controlBlur,
+    this.inputBlur = controlBlur,
+    this.tabsBlur = controlBlur,
+    this.sheetBlur = overlayBlur,
+    this.navigationBlur = overlayBlur,
     this.spacing = 16,
     this.motionDuration = const Duration(milliseconds: 200),
   }) : assert(buttonRadius >= 0),
@@ -106,6 +106,15 @@ class FrostedThemeData extends ThemeExtension<FrostedThemeData> {
 
   /// Standard entrance and feedback transition duration.
   final Duration motionDuration;
+
+  /// Default blur of controls and cards inside a page.
+  ///
+  /// Surfaces can share one blur only when their strength is identical, so the
+  /// kit uses two values: this one and [overlayBlur].
+  static const double controlBlur = 8;
+
+  /// Default blur of navigation bars, sheets and dialogs.
+  static const double overlayBlur = 16;
 
   /// Allocation-free defaults when no extension is installed.
   static const defaults = FrostedThemeData();

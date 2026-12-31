@@ -232,18 +232,19 @@ void main() {
       await tester.pumpWidget(
         buildScreen(behavior: AppBarScrollBehavior.hideAll),
       );
-      double outerOpacity() => tester
-          .widget<AnimatedOpacity>(find.byType(AnimatedOpacity).first)
-          .opacity;
+      double outerSlide() => tester
+          .widget<AnimatedSlide>(find.byType(AnimatedSlide).first)
+          .offset
+          .dy;
 
       await tester.drag(find.byType(ListView), const Offset(0, -200));
       await tester.pump();
-      expect(outerOpacity(), 0);
+      expect(outerSlide(), lessThan(-1));
 
       // The scroll already hid the bar, so make it visible again, then open.
       await tester.drag(find.byType(ListView), const Offset(0, 50));
       await tester.pump();
-      expect(outerOpacity(), 1);
+      expect(outerSlide(), 0);
 
       await tester.tap(find.byTooltip('Search'));
       await tester.pump();
@@ -251,7 +252,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(TextField), findsOneWidget);
-      expect(outerOpacity(), 1);
+      expect(outerSlide(), 0);
     });
 
     testWidgets('types Arabic right-to-left and Latin left-to-right', (

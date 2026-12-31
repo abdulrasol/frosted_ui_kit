@@ -96,7 +96,9 @@ class BlurredCard extends StatelessWidget {
     final defaultColor =
         color ??
         tokens.surfaceColor ??
-        (shouldDisableBlur
+        (performance.opaque
+            ? theme.colorScheme.surfaceContainer
+            : shouldDisableBlur
             ? theme.colorScheme.surface.withValues(
                 alpha: performance.blurEnabled
                     ? 0.85

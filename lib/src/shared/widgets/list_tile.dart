@@ -10,8 +10,8 @@ class FrostedListSection extends StatelessWidget {
     required this.children,
     this.margin = const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
     this.separatorColor,
-    this.sigmaX = 10.0,
-    this.sigmaY = 10.0,
+    this.sigmaX,
+    this.sigmaY,
     this.backgroundColor,
   });
 
@@ -27,11 +27,11 @@ class FrostedListSection extends StatelessWidget {
   /// The color of the separator line between tiles.
   final Color? separatorColor;
 
-  /// Horizontal backdrop blur intensity.
-  final double sigmaX;
+  /// Horizontal backdrop blur intensity. Defaults to [FrostedThemeData.glassBlur].
+  final double? sigmaX;
 
-  /// Vertical backdrop blur intensity.
-  final double sigmaY;
+  /// Vertical backdrop blur intensity. Defaults to [FrostedThemeData.glassBlur].
+  final double? sigmaY;
 
   /// Background color for the glass container.
   final Color? backgroundColor;

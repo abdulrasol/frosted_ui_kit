@@ -13,6 +13,7 @@ class FrostedPerformanceData {
     this.blurEnabled = true,
     this.blurScale = 1.0,
     this.fallbackOpacity = 0.88,
+    this.opaque = false,
   }) : assert(blurScale >= 0.0 && blurScale <= 1.0),
        assert(fallbackOpacity >= 0.0 && fallbackOpacity <= 1.0);
 
@@ -36,16 +37,25 @@ class FrostedPerformanceData {
   /// surface has no explicit color, so contrast is preserved without a blur.
   final double fallbackOpacity;
 
+  /// Whether glass surfaces are drawn solid.
+  ///
+  /// No surface blurs, and every tint is painted over an opaque base, so
+  /// nothing behind a surface shows through. Use it for long scrolling lists
+  /// ([FrostedSolidScope]) and for people who need stronger contrast.
+  final bool opaque;
+
   /// Returns a copy of this configuration with the given fields replaced.
   FrostedPerformanceData copyWith({
     bool? blurEnabled,
     double? blurScale,
     double? fallbackOpacity,
+    bool? opaque,
   }) {
     return FrostedPerformanceData(
       blurEnabled: blurEnabled ?? this.blurEnabled,
       blurScale: blurScale ?? this.blurScale,
       fallbackOpacity: fallbackOpacity ?? this.fallbackOpacity,
+      opaque: opaque ?? this.opaque,
     );
   }
 
@@ -55,16 +65,19 @@ class FrostedPerformanceData {
     return other is FrostedPerformanceData &&
         other.blurEnabled == blurEnabled &&
         other.blurScale == blurScale &&
-        other.fallbackOpacity == fallbackOpacity;
+        other.fallbackOpacity == fallbackOpacity &&
+        other.opaque == opaque;
   }
 
   @override
-  int get hashCode => Object.hash(blurEnabled, blurScale, fallbackOpacity);
+  int get hashCode =>
+      Object.hash(blurEnabled, blurScale, fallbackOpacity, opaque);
 
   @override
   String toString() =>
       'FrostedPerformanceData(blurEnabled: $blurEnabled, '
-      'blurScale: $blurScale, fallbackOpacity: $fallbackOpacity)';
+      'blurScale: $blurScale, fallbackOpacity: $fallbackOpacity, '
+      'opaque: $opaque)';
 }
 
 /// A global switch controlling the cost of every glass surface in
@@ -106,11 +119,13 @@ class FrostedPerformance extends InheritedTheme {
     bool blurEnabled = true,
     double blurScale = 1.0,
     double fallbackOpacity = 0.88,
+    bool opaque = false,
     required super.child,
   }) : data = FrostedPerformanceData(
          blurEnabled: blurEnabled,
          blurScale: blurScale,
          fallbackOpacity: fallbackOpacity,
+         opaque: opaque,
        );
 
   /// Creates a performance scope from an existing [FrostedPerformanceData],
@@ -157,13 +172,22 @@ class FrostedPerformance extends InheritedTheme {
     fallbackOpacity: 0.84,
   );
 
+  /// Solid surfaces: no blur and nothing showing through.
+  static const FrostedPerformanceData solid = FrostedPerformanceData(
+    blurEnabled: false,
+    opaque: true,
+  );
+
   /// Returns the nearest [FrostedPerformanceData], or [defaults] when none is
   /// present. Establishes a dependency so descendants rebuild on change.
+  ///
+  /// When the platform asks for high contrast, the result is always
+  /// [FrostedPerformanceData.opaque], whatever the scope says.
   static FrostedPerformanceData of(BuildContext context) {
-    return context
-            .dependOnInheritedWidgetOfExactType<FrostedPerformance>()
-            ?.data ??
-        defaults;
+    final data = maybeOf(context) ?? defaults;
+    return !data.opaque && (MediaQuery.maybeHighContrastOf(context) ?? false)
+        ? data.copyWith(opaque: true)
+        : data;
   }
 
   /// Resolves blur consistently for all glass components.
@@ -172,8 +196,9 @@ class FrostedPerformance extends InheritedTheme {
   /// A local opt-out and global disabled/zero-scale settings always win.
   static bool shouldBlur(BuildContext context, {bool? disableBlur}) {
     final explicit = maybeOf(context);
-    final settings = explicit ?? defaults;
+    final settings = of(context);
     return settings.blurEnabled &&
+        !settings.opaque &&
         settings.blurScale > 0 &&
         !(disableBlur ??
             (explicit == null &&
@@ -196,4 +221,28 @@ class FrostedPerformance extends InheritedTheme {
   @override
   bool updateShouldNotify(FrostedPerformance oldWidget) =>
       data != oldWidget.data;
+}
+
+/// Draws every glass surface below it solid.
+///
+/// Wrap long scrolling content whose items use glass widgets. Solid items cost
+/// no blur, while bars and dialogs outside the scope keep their glass:
+///
+/// ```dart
+/// FrostedSolidScope(
+///   child: ListView.builder(itemBuilder: buildCard),
+/// )
+/// ```
+class FrostedSolidScope extends StatelessWidget {
+  /// Creates a scope of solid surfaces.
+  const FrostedSolidScope({super.key, required this.child});
+
+  /// Content whose glass surfaces are drawn solid.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FrostedPerformance.fromData(
+    data: FrostedPerformance.of(context).copyWith(opaque: true),
+    child: child,
+  );
 }

@@ -58,8 +58,8 @@ class CircleButton extends StatelessWidget {
     required this.onPressed,
     required this.icon,
     this.size = 48.0,
-    this.sigmaX = 10.0,
-    this.sigmaY = 10.0,
+    this.sigmaX,
+    this.sigmaY,
     this.glassColor,
     this.borderColor,
     this.borderWidth,
@@ -85,11 +85,11 @@ class CircleButton extends StatelessWidget {
   /// Custom diameter size for the circular button (defaults to 48.0).
   final double? size;
 
-  /// Horizontal backdrop blur intensity (defaults to 10.0).
-  final double sigmaX;
+  /// Horizontal backdrop blur intensity (defaults to [FrostedThemeData.glassBlur]).
+  final double? sigmaX;
 
-  /// Vertical backdrop blur intensity (defaults to 10.0).
-  final double sigmaY;
+  /// Vertical backdrop blur intensity (defaults to [FrostedThemeData.glassBlur]).
+  final double? sigmaY;
 
   /// Optional custom glass background tint color.
   final Color? glassColor;
@@ -383,8 +383,8 @@ class AppButton extends StatelessWidget {
     this.backgroundColor,
     this.borderColor,
     this.border,
-    this.sigmaX = 10.0,
-    this.sigmaY = 10.0,
+    this.sigmaX,
+    this.sigmaY,
     this.boxShadow,
     this.clipBehavior = Clip.antiAlias,
     this.child,
@@ -444,11 +444,11 @@ class AppButton extends StatelessWidget {
   /// Optional custom border override. If provided, overrides [borderColor].
   final BoxBorder? border;
 
-  /// Horizontal backdrop blur intensity for glass style (defaults to 10.0).
-  final double sigmaX;
+  /// Horizontal backdrop blur intensity for glass style (defaults to [FrostedThemeData.glassBlur]).
+  final double? sigmaX;
 
-  /// Vertical backdrop blur intensity for glass style (defaults to 10.0).
-  final double sigmaY;
+  /// Vertical backdrop blur intensity for glass style (defaults to [FrostedThemeData.glassBlur]).
+  final double? sigmaY;
 
   /// Optional list of box shadows applied to the button container.
   final List<BoxShadow>? boxShadow;
@@ -767,8 +767,8 @@ mixin Buttons {
     required IconData icon,
     VoidCallback? onPressed,
     double? size,
-    double sigmaX = 10.0,
-    double sigmaY = 10.0,
+    double? sigmaX,
+    double? sigmaY,
     Color? glassColor,
     Color? borderColor,
     double? borderWidth,
@@ -815,8 +815,8 @@ mixin Buttons {
     required IconData icon,
     VoidCallback? onPressed,
     double? size,
-    double sigmaX = 10.0,
-    double sigmaY = 10.0,
+    double? sigmaX,
+    double? sigmaY,
     Color? glassColor,
     Color? borderColor,
     double? borderWidth,
@@ -879,8 +879,8 @@ mixin Buttons {
     Color? backgroundColor,
     Color? borderColor,
     BoxBorder? border,
-    double sigmaX = 10.0,
-    double sigmaY = 10.0,
+    double? sigmaX,
+    double? sigmaY,
     List<BoxShadow>? boxShadow,
     Clip clipBehavior = Clip.antiAlias,
   }) {
@@ -920,8 +920,8 @@ mixin Buttons {
     VoidCallback? onPressed,
     AppButtonStyle style = AppButtonStyle.glass,
     FrostedActionRole role = FrostedActionRole.primary,
-    double sigmaX = 10.0,
-    double sigmaY = 10.0,
+    double? sigmaX,
+    double? sigmaY,
     Color? backgroundColor,
     Color? borderColor,
     double? borderWidth,
@@ -953,8 +953,8 @@ mixin Buttons {
   Widget backButton(
     BuildContext context, {
     VoidCallback? onTap,
-    double sigmaX = 10.0,
-    double sigmaY = 10.0,
+    double? sigmaX,
+    double? sigmaY,
     Color? glassColor,
     BoxBorder? border,
     EdgeInsetsGeometry? margin,
@@ -987,8 +987,8 @@ mixin Buttons {
   /// Returns a close icon navigation button built on [CircleButton].
   Widget closeButton(
     BuildContext context, {
-    double sigmaX = 10.0,
-    double sigmaY = 10.0,
+    double? sigmaX,
+    double? sigmaY,
     Color? glassColor,
     BoxBorder? border,
     EdgeInsetsGeometry? margin,
@@ -1023,8 +1023,8 @@ class AppFloatingActionButton extends StatelessWidget {
     required this.onPressed,
     this.style = AppButtonStyle.glass,
     this.role = FrostedActionRole.primary,
-    this.sigmaX = 10.0,
-    this.sigmaY = 10.0,
+    this.sigmaX,
+    this.sigmaY,
     this.backgroundColor,
     this.borderColor,
     this.borderWidth,
@@ -1052,8 +1052,11 @@ class AppFloatingActionButton extends StatelessWidget {
   /// Semantic action role, independent from [style].
   final FrostedActionRole role;
 
-  final double sigmaX;
-  final double sigmaY;
+  /// Horizontal blur. Defaults to [FrostedThemeData.glassBlur].
+  final double? sigmaX;
+
+  /// Vertical blur. Defaults to [FrostedThemeData.glassBlur].
+  final double? sigmaY;
   final Color? backgroundColor;
   final Color? borderColor;
   final double? borderWidth;

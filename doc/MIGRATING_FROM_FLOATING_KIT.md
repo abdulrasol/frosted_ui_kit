@@ -8,17 +8,18 @@ This page lists only what exists today. It is updated with every release.
 
 ## What replaces what
 
-Status for `frosted_ui_kit` 2.2.1:
+Status for `frosted_ui_kit` 2.3.0:
 
 | `floating_kit` | `frosted_ui_kit` | Ready to move? |
 | --- | --- | --- |
 | `FloatingTabBar` | `FrostedNavigationBottomBar` with `FrostedNavbarController` | Yes |
 | `floatingTabBarClearance(context)` | `MediaQuery.paddingOf(context).bottom` below `BaseWidget` | Yes |
 | `FloatingRoundButton` | `FrostedIconButton` or `CircleButton` | Yes |
-| `FloatingRoundButton(scrolls: true)` | `CircleButton(style: CircleButtonStyle.solid)` | Yes, set per button |
+| `FloatingRoundButton(scrolls: true)` | `FrostedSolidScope` around the scrolling content | Yes, since 2.3.0 |
 | `FloatingSegments` | `AppSlidingTabs` | Yes |
 | `FloatingSurface` | `BlurredCard` | Yes |
-| `FloatingStyleScope` | `FrostedPerformance` | Partly. `lite` removes the blur but keeps a translucent surface. |
+| `FloatingStyleScope` | `FrostedPerformance` | Yes, since 2.3.0. `FrostedPerformance.solid` matches the clean style. |
+| `FloatingStyleScope.onGlassDetail` | `FrostedAutoPerformance.onChanged` | Yes, since 2.3.0. Save the mode instead of a text value. |
 | `showFloatingSheet` | `AppBottomSheet` | Not yet, if you need a tall scrolling sheet that closes when pulled down |
 | `Pressable` | None | Not yet. Keep `Pressable`. |
 
@@ -29,7 +30,7 @@ The glass also looks different. `floating_kit` draws liquid glass with a shader,
 
 ```yaml
 dependencies:
-  frosted_ui_kit: ^2.2.1
+  frosted_ui_kit: ^2.3.0
 ```
 
 ```dart
@@ -46,7 +47,7 @@ Colors come from your `ColorScheme` in both packages. Add `FrostedThemeData.ligh
 FloatingStyleScope(style: FloatingStyle.clean, child: child)
 
 // After
-FrostedPerformance.fromData(data: FrostedPerformance.lite, child: child)
+FrostedPerformance.fromData(data: FrostedPerformance.solid, child: child)
 ```
 
 Use `FrostedPerformance.full` or `balanced` in place of `FloatingStyle.glass`.

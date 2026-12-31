@@ -250,22 +250,19 @@ class _BaseWidgetState extends State<BaseWidget> {
           offset: hidden ? const Offset(0, -1.2) : Offset.zero,
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          child: AnimatedOpacity(
-            opacity: hidden ? 0 : 1,
-            duration: const Duration(milliseconds: 200),
-            child: RepaintBoundary(
-              child: FrostedAppBar(
-                title: widget.title,
-                titleWidget: widget.titleWidget,
-                actions: widget.actions,
-                backAction: widget.backAction,
-                search: widget.search,
-                searchHint: widget.searchHint,
-                searchOptions: widget.searchOptions,
-                titleCollapsed:
-                    _scrollBehavior == AppBarScrollBehavior.collapseTitle &&
-                    !_isAppBarVisible,
-              ),
+          // Slides only: fading glass forces an extra layer on every frame.
+          child: RepaintBoundary(
+            child: FrostedAppBar(
+              title: widget.title,
+              titleWidget: widget.titleWidget,
+              actions: widget.actions,
+              backAction: widget.backAction,
+              search: widget.search,
+              searchHint: widget.searchHint,
+              searchOptions: widget.searchOptions,
+              titleCollapsed:
+                  _scrollBehavior == AppBarScrollBehavior.collapseTitle &&
+                  !_isAppBarVisible,
             ),
           ),
         ),

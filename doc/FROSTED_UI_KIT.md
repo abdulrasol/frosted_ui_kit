@@ -2,6 +2,8 @@
 
 For supported imports, compatibility aliases, and deprecation policy, see
 [API Stability and Deprecation](FROSTED_API_STABILITY.md).
+For a generated list of every widget and its required parameters, see
+[Widget List](WIDGET_LIST.md).
 For the shared visual surface rules, see [Visual Consistency](VISUAL_CONSISTENCY.md).
 
 Welcome to the **`frosted_ui_kit`** Widget Catalog and Technical API Index. This document provides a complete visual reference, parameter guide, and code snippets for all components in the library.
@@ -13,7 +15,7 @@ Welcome to the **`frosted_ui_kit`** Widget Catalog and Technical API Index. This
 | Component | File / Module | Primary Class | Mixin Shortcut | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | **Input Fields** | `inputs.dart` | `AppTextField` | `emailField`, `passwordField`, `nameField`, `textField` | Pre-configured glassmorphic inputs with auto-obscure toggle, icons, and validation. |
-| **Glass Cards** | `cards.dart` | `BlurredCard` | `blurredCard` | Translucent card container with backdrop blur filter (`sigmaX: 10, sigmaY: 10`). |
+| **Glass Cards** | `cards.dart` | `BlurredCard` | `blurredCard` | Translucent card container with backdrop blur filter. |
 | **Action Buttons** | `buttons.dart` | `AppButton`, `CircleButton`, `AppFloatingActionButton` | `appButton`, `circleButton`, `backButton`, `appFab` | Multi-styled buttons (`glass`, `colored`, `outlined`, `text`) and floating action buttons. |
 | **Sliding Tabs** | `tabs.dart` | `AppSlidingTabs` | `appSlidingTabs` | Telegram-style animated sliding segmented control with RTL support. |
 | **Bottom Sheets** | `bottom_sheet.dart` | `AppBottomSheet` | `showAppBottomSheet` | Modal bottom sheet with backdrop blur filter and drag indicator. |
@@ -23,6 +25,8 @@ Welcome to the **`frosted_ui_kit`** Widget Catalog and Technical API Index. This
 | **Page Search** | `search.dart`, `search_options.dart`, `search_field.dart` | `FrostedSearchController`, `FrostedSearchOptions`, `FrostedSearchField` | *N/A* | Debounced search button and field inside the app bar. See [FROSTED_SEARCH.md](FROSTED_SEARCH.md). |
 | **Navigation Bars** | `navigation_bar.dart` | `FrostedNavigationBottomBar`, `FrostedNavbarController` | *N/A* | Glassmorphic bottom navigation bar with animated tab selection. |
 | **Screen Layout** | `base_widget.dart` | `BaseWidget` | *Scaffold Wrapper* | Screen wrapper providing integrated `FrostedAppBar` and `FrostedNavigationBottomBar`. |
+| **Shared Blur** | `glass_group.dart` | `FrostedGlassGroup` | *N/A* | Lets cards that do not overlap share one blur. See [FROSTED_PERFORMANCE.md](FROSTED_PERFORMANCE.md). |
+| **Rendering Mode** | `frosted_performance.dart`, `frosted_auto_performance.dart` | `FrostedPerformance`, `FrostedSolidScope`, `FrostedAutoPerformance` | *N/A* | Fixed, solid, or automatic glass quality. |
 | **Auth Feature** | `features/auth/` | `AuthScreen`, `AuthController` | *Complete Flow* | Pure UI authentication screens (`login`, `register`, `reset`, `verify`). |
 
 ---
@@ -87,7 +91,7 @@ class LoginSampleWidget extends StatelessWidget with Inputs {
 Translucent glassmorphic container leveraging Flutter's `BackdropFilter` and `ClipRRect` to create realistic glass depth.
 
 **Smart Platform Optimization**: `BlurredCard` automatically adapts to the platform for maximum performance:
-- **iOS**: Uses the highly optimized `BackdropFilter` (via Impeller) with a smooth `sigmaX/Y: 5.0`.
+- **iOS**: Uses the highly optimized `BackdropFilter` (via Impeller).
 - **Android**: Automatically falls back to Alpha Transparency (`disableBlur = true`) mimicking Telegram's approach for fluid performance on all devices. You can override this behavior by explicitly setting the `disableBlur` parameter.
 
 #### API & Key Parameters:
@@ -101,8 +105,8 @@ Translucent glassmorphic container leveraging Flutter's `BackdropFilter` and `Cl
 | `padding` | `EdgeInsetsGeometry?` | `null` | Inner padding surrounding child. |
 | `margin` | `EdgeInsetsGeometry?` | `null` | Outer margin around card box. |
 | `border` | `BoxBorder?` | `AppThemes.border` | Translucent border stroke decoration. |
-| `sigmaX` | `double` | `5.0` | Horizontal backdrop blur intensity. |
-| `sigmaY` | `double` | `5.0` | Vertical backdrop blur intensity. |
+| `sigmaX` | `double?` | `FrostedThemeData.glassBlur` (8) | Horizontal backdrop blur intensity. |
+| `sigmaY` | `double?` | `FrostedThemeData.glassBlur` (8) | Vertical backdrop blur intensity. |
 | `clipBehavior` | `Clip` | `Clip.hardEdge` | Content clipping behavior (optimized for speed). |
 | `disableBlur` | `bool?` | `null` (Auto) | If true, disables the heavy blur filter and relies on alpha transparency. Defaults to true on Android and false on iOS. |
 

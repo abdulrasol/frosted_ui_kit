@@ -83,7 +83,7 @@ Add `frosted_ui_kit` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  frosted_ui_kit: ^2.2.1
+  frosted_ui_kit: ^2.3.0
 ```
 
 Import the package:
@@ -220,6 +220,10 @@ All components in `frosted_ui_kit` adhere to strict 100% DartDoc coverage standa
 
 For upgrade instructions and compatibility-safe API migrations, see the
 [migration guide](https://github.com/abdulrasol/frosted_ui_kit/blob/main/doc/MIGRATION_GUIDE.md).
+
+Working with an AI coding agent? Run `dart run skills@ get` in your application to install
+the skills this package ships, and point the agent at the
+[widget list](https://github.com/abdulrasol/frosted_ui_kit/blob/main/doc/WIDGET_LIST.md).
 
 Moving from `floating_kit`? See
 [Migrating from floating_kit](https://github.com/abdulrasol/frosted_ui_kit/blob/main/doc/MIGRATING_FROM_FLOATING_KIT.md).
