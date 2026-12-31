@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui_kit/src/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:frosted_ui_kit/src/features/auth/data/models/register_request_model.dart';
 import 'package:frosted_ui_kit/src/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:frosted_ui_kit/src/features/auth/data/repositories/unconfigured_auth_repository.dart';
 import 'package:frosted_ui_kit/src/features/auth/domain/entities/user_entity.dart';
 import 'package:frosted_ui_kit/src/features/auth/domain/repositories/auth_repository.dart';
 import 'package:frosted_ui_kit/src/utils/logger.dart';
@@ -39,6 +40,30 @@ enum VerificationProgressStep {
   verified,
 }
 
+/// Outcomes an [AuthController] reports to the interface.
+///
+/// The bundled screens translate these values, so controllers never need to
+/// hold localized text.
+enum AuthFeedback {
+  /// Sign-in succeeded. The detail is the user's name or email.
+  signedIn,
+
+  /// Registration succeeded. The detail is the account email.
+  accountCreated,
+
+  /// A password reset token was requested. The detail is the email.
+  resetSent,
+
+  /// The password was replaced.
+  passwordUpdated,
+
+  /// The email address was verified.
+  emailVerified,
+
+  /// No [AuthRepository] was supplied, so the request was refused.
+  notConfigured,
+}
+
 /// Native [ChangeNotifier] controller managing state for the unified Auth page.
 class AuthController extends ChangeNotifier {
   /// Authentication repository contract instance.
@@ -50,10 +75,34 @@ class AuthController extends ChangeNotifier {
     AuthViewMode initialMode = AuthViewMode.login,
   }) : _currentMode = initialMode;
 
-  /// Factory constructor creating an [AuthController] with mock repository fallback for demo/testing.
+  /// Creates a controller without a backend. Every request is refused.
+  ///
+  /// Until 2.2.0 this used the in-memory mock, which accepted any credentials.
+  /// Supply a repository through the default constructor, or use
+  /// [AuthController.demo] for examples and tests.
+  @Deprecated(
+    'Use AuthController(repository: ...), or AuthController.demo() in examples.',
+  )
   factory AuthController.create({
     AuthViewMode initialMode = AuthViewMode.login,
-  }) {
+  }) => AuthController.unconfigured(initialMode: initialMode);
+
+  /// Creates a controller that refuses every request with
+  /// [AuthFeedback.notConfigured].
+  ///
+  /// [AuthView] uses it when no controller is supplied, so a screen without a
+  /// backend can never sign anyone in.
+  factory AuthController.unconfigured({
+    AuthViewMode initialMode = AuthViewMode.login,
+  }) => AuthController(
+    repository: const UnconfiguredAuthRepository(),
+    initialMode: initialMode,
+  );
+
+  /// Creates a controller backed by [MockAuthRemoteDataSource].
+  ///
+  /// It accepts **any** credentials. Use it only in examples and tests.
+  factory AuthController.demo({AuthViewMode initialMode = AuthViewMode.login}) {
     const remoteDataSource = MockAuthRemoteDataSource();
     const repository = AuthRepositoryImpl(remoteDataSource: remoteDataSource);
     return AuthController(repository: repository, initialMode: initialMode);
@@ -81,8 +130,22 @@ class AuthController extends ChangeNotifier {
 
   String? _successMessage;
 
-  /// Holds current success message string, if any.
+  /// Holds current success message string in English, if any.
+  ///
+  /// Prefer [feedback] when showing the outcome to people, because it can be
+  /// translated.
   String? get successMessage => _successMessage;
+
+  AuthFeedback? _feedback;
+
+  /// The latest outcome, or null while nothing has been reported and after an
+  /// error that came from the repository.
+  AuthFeedback? get feedback => _feedback;
+
+  String? _feedbackDetail;
+
+  /// Name or email that belongs to [feedback], when it has one.
+  String? get feedbackDetail => _feedbackDetail;
 
   UserEntity? _currentUser;
 
@@ -97,15 +160,13 @@ class AuthController extends ChangeNotifier {
   /// Switches active authentication view mode and clears messages.
   void switchMode(AuthViewMode mode) {
     _currentMode = mode;
-    _errorMessage = null;
-    _successMessage = null;
+    _clearFeedback();
     notifyListeners();
   }
 
   /// Clears error and success feedback messages.
   void clearMessages() {
-    _errorMessage = null;
-    _successMessage = null;
+    _clearFeedback();
     notifyListeners();
   }
 
@@ -116,16 +177,17 @@ class AuthController extends ChangeNotifier {
     try {
       final response = await repository.login(email: email, password: password);
       _currentUser = response.user;
-      _successMessage =
-          'Welcome back, ${response.user.name.isNotEmpty ? response.user.name : response.user.email}!';
+      final name = response.user.name.isNotEmpty
+          ? response.user.name
+          : response.user.email;
       AppLogger.success(
         'AuthController.login success for user ID: ${response.user.id}',
       );
-      _setLoading(false);
+      _succeed(AuthFeedback.signedIn, 'Welcome back, $name!', name);
       return true;
     } catch (e) {
       AppLogger.error('AuthController.login failed: $e');
-      _setError(e.toString());
+      _setError(e);
       return false;
     }
   }
@@ -141,17 +203,19 @@ class AuthController extends ChangeNotifier {
       _currentUser = user;
       _pendingEmail = user.email;
       _verificationStep = VerificationProgressStep.emailSent;
-      _successMessage =
-          'Account created for ${user.email}! Please verify your email.';
       _currentMode = AuthViewMode.verifyEmail;
       AppLogger.success(
         'AuthController.register success for user ID: ${user.id}',
       );
-      _setLoading(false);
+      _succeed(
+        AuthFeedback.accountCreated,
+        'Account created for ${user.email}! Please verify your email.',
+        user.email,
+      );
       return true;
     } catch (e) {
       AppLogger.error('AuthController.register failed: $e');
-      _setError(e.toString());
+      _setError(e);
       return false;
     }
   }
@@ -165,14 +229,17 @@ class AuthController extends ChangeNotifier {
     try {
       await repository.requestPasswordReset(email: email);
       _pendingEmail = email;
-      _successMessage = 'Password reset token sent to $email!';
       _currentMode = AuthViewMode.resetPassword;
       AppLogger.success('AuthController.requestPasswordReset success');
-      _setLoading(false);
+      _succeed(
+        AuthFeedback.resetSent,
+        'Password reset token sent to $email!',
+        email,
+      );
       return true;
     } catch (e) {
       AppLogger.error('AuthController.requestPasswordReset failed: $e');
-      _setError(e.toString());
+      _setError(e);
       return false;
     }
   }
@@ -191,14 +258,16 @@ class AuthController extends ChangeNotifier {
         password: password,
         passwordConfirm: passwordConfirm,
       );
-      _successMessage = 'Password updated successfully! You can now sign in.';
       _currentMode = AuthViewMode.login;
       AppLogger.success('AuthController.confirmPasswordReset success');
-      _setLoading(false);
+      _succeed(
+        AuthFeedback.passwordUpdated,
+        'Password updated successfully! You can now sign in.',
+      );
       return true;
     } catch (e) {
       AppLogger.error('AuthController.confirmPasswordReset failed: $e');
-      _setError(e.toString());
+      _setError(e);
       return false;
     }
   }
@@ -210,27 +279,46 @@ class AuthController extends ChangeNotifier {
     try {
       await repository.confirmEmailVerification(token: token);
       _verificationStep = VerificationProgressStep.verified;
-      _successMessage = 'Email verified successfully!';
       _currentMode = AuthViewMode.login;
       AppLogger.success('AuthController.confirmEmailVerification success');
-      _setLoading(false);
+      _succeed(AuthFeedback.emailVerified, 'Email verified successfully!');
       return true;
     } catch (e) {
       AppLogger.error('AuthController.confirmEmailVerification failed: $e');
-      _setError(e.toString());
+      _setError(e);
       return false;
     }
   }
 
   void _setLoading(bool value) {
     _isLoading = value;
+    _clearFeedback();
+    notifyListeners();
+  }
+
+  void _clearFeedback() {
     _errorMessage = null;
     _successMessage = null;
+    _feedback = null;
+    _feedbackDetail = null;
+  }
+
+  /// Ends loading and reports a successful outcome in one notification.
+  void _succeed(AuthFeedback feedback, String message, [String? detail]) {
+    _isLoading = false;
+    _clearFeedback();
+    _successMessage = message;
+    _feedback = feedback;
+    _feedbackDetail = detail;
     notifyListeners();
   }
 
   void _setError(Object error) {
     _isLoading = false;
+    _clearFeedback();
+    if (error is AuthNotConfiguredException) {
+      _feedback = AuthFeedback.notConfigured;
+    }
     final str = error.toString();
     _errorMessage = str.startsWith('Exception: ') ? str.substring(11) : str;
     notifyListeners();

@@ -1,9 +1,18 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:frosted_ui_kit/src/core/l10n/arb/app_localizations.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/cards.dart';
 import 'package:frosted_ui_kit/src/utils/app_themes.dart';
 import 'package:frosted_ui_kit/src/utils/frosted_theme.dart';
+
+// Untranslated preset texts. They stay the public defaults, and the field
+// swaps them for the active locale when it builds.
+const _emailLabel = 'Email';
+const _emailPlaceholder = 'name@example.com';
+const _passwordLabel = 'Password';
+const _nameLabel = 'Name';
+const _namePlaceholder = 'John Doe';
 
 /// Pre-configured input field types for common form scenarios in `frosted_ui_kit`.
 enum AppTextFieldType {
@@ -79,10 +88,12 @@ class AppTextField extends StatefulWidget {
   });
 
   /// Factory constructor pre-configured for email inputs.
+  ///
+  /// The default label and placeholder follow the active locale.
   factory AppTextField.email({
     Key? key,
-    String? label = 'Email',
-    String? placeholder = 'name@example.com',
+    String? label = _emailLabel,
+    String? placeholder = _emailPlaceholder,
     TextEditingController? controller,
     String? initialValue,
     TextInputAction? textInputAction = TextInputAction.next,
@@ -139,9 +150,11 @@ class AppTextField extends StatefulWidget {
   }
 
   /// Factory constructor pre-configured for password inputs.
+  ///
+  /// The default label follows the active locale.
   factory AppTextField.password({
     Key? key,
-    String? label = 'Password',
+    String? label = _passwordLabel,
     String? placeholder = '••••••••',
     TextEditingController? controller,
     String? initialValue,
@@ -199,10 +212,12 @@ class AppTextField extends StatefulWidget {
   }
 
   /// Factory constructor pre-configured for name inputs.
+  ///
+  /// The default label and placeholder follow the active locale.
   factory AppTextField.name({
     Key? key,
-    String? label = 'Name',
-    String? placeholder = 'John Doe',
+    String? label = _nameLabel,
+    String? placeholder = _namePlaceholder,
     TextEditingController? controller,
     String? initialValue,
     TextInputAction? textInputAction = TextInputAction.next,
@@ -438,6 +453,29 @@ class _AppTextFieldState extends State<AppTextField> {
     }
   }
 
+  /// Translates the untouched preset texts; custom texts are shown as given.
+  (String?, String?) _localizedTexts(BuildContext context) {
+    final label = widget.label;
+    final placeholder = widget.placeholder;
+    final l10n = FrostedAppLocalizations.of(context);
+    if (l10n == null) return (label, placeholder);
+    return switch (widget.type) {
+      AppTextFieldType.email => (
+        label == _emailLabel ? l10n.emailLabel : label,
+        placeholder == _emailPlaceholder ? l10n.emailPlaceholder : placeholder,
+      ),
+      AppTextFieldType.password => (
+        label == _passwordLabel ? l10n.passwordLabel : label,
+        placeholder,
+      ),
+      AppTextFieldType.name => (
+        label == _nameLabel ? l10n.nameLabel : label,
+        placeholder == _namePlaceholder ? l10n.namePlaceholder : placeholder,
+      ),
+      _ => (label, placeholder),
+    };
+  }
+
   Widget? get _effectivePrefix {
     if (widget.prefix != null) return widget.prefix;
     switch (widget.type) {
@@ -480,6 +518,7 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final (label, placeholder) = _localizedTexts(context);
     final effectiveBorderRadius =
         widget.borderRadius ??
         BorderRadius.circular(FrostedThemeData.of(context).buttonRadius);
@@ -491,9 +530,9 @@ class _AppTextFieldState extends State<AppTextField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.label != null) ...[
+        if (label != null) ...[
           Text(
-            widget.label!,
+            label,
             style:
                 widget.labelStyle ??
                 theme.textTheme.bodyMedium?.copyWith(
@@ -517,7 +556,7 @@ class _AppTextFieldState extends State<AppTextField> {
 
             final cupertinoField = CupertinoTextField(
               controller: widget.controller,
-              placeholder: widget.placeholder,
+              placeholder: placeholder,
               placeholderStyle:
                   widget.placeholderStyle ??
                   theme.textTheme.bodyMedium?.copyWith(
@@ -718,8 +757,8 @@ mixin Inputs {
   Widget emailField({
     Key? key,
     required BuildContext context,
-    String? label = 'Email',
-    String? placeholder = 'name@example.com',
+    String? label = _emailLabel,
+    String? placeholder = _emailPlaceholder,
     TextEditingController? controller,
     FormFieldValidator<String>? validator,
     ValueChanged<String>? onChanged,
@@ -753,7 +792,7 @@ mixin Inputs {
   Widget passwordField({
     Key? key,
     required BuildContext context,
-    String? label = 'Password',
+    String? label = _passwordLabel,
     String? placeholder = '••••••••',
     TextEditingController? controller,
     FormFieldValidator<String>? validator,
@@ -788,8 +827,8 @@ mixin Inputs {
   Widget nameField({
     Key? key,
     required BuildContext context,
-    String? label = 'Name',
-    String? placeholder = 'John Doe',
+    String? label = _nameLabel,
+    String? placeholder = _namePlaceholder,
     TextEditingController? controller,
     FormFieldValidator<String>? validator,
     ValueChanged<String>? onChanged,

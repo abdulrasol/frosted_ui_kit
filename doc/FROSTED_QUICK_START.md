@@ -9,7 +9,7 @@ Add the package from pub.dev to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  frosted_ui_kit: ^1.2.0
+  frosted_ui_kit: ^2.2.1
 ```
 
 Then run `flutter pub get`.
@@ -177,10 +177,10 @@ the package does not force a single language.
 
 ## 6. Migration from older APIs
 
-No migration is required. Existing names and mixins remain supported,
-including `BluredCard` and the legacy button APIs. For new code:
+Existing names and mixins remain supported, but some releases change behavior. Read the
+[migration guide](MIGRATION_GUIDE.md) for the version you are moving to. For new code:
 
-- Prefer `BlurredCard`; `BluredCard` remains a compatibility alias.
+- Use the corrected names in [API Stability](FROSTED_API_STABILITY.md).
 - Prefer `FrostedButton` for everyday actions and `AppButton` for advanced customization.
 - Pass `role: FrostedActionRole.destructive` instead of inferring risk from color.
 - Use `FrostedPerformance` instead of disabling `BackdropFilter` per component.

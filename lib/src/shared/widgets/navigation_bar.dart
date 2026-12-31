@@ -65,7 +65,6 @@ class _FrostedNavigationButtomBarState
             children: [
               Expanded(
                 child: BlurredCard(
-                  key: widget.key,
                   borderRadius: BorderRadius.circular(tokens.buttonRadius * 2),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
@@ -116,6 +115,7 @@ class FrostedNavbarItem {
     this.onTap,
     this.color,
     this.badgeCount,
+    this.semanticLabel,
     this.key,
   });
 
@@ -136,6 +136,11 @@ class FrostedNavbarItem {
 
   /// Optional badge count to display.
   final int? badgeCount;
+
+  /// Label announced by screen readers. Defaults to [title].
+  ///
+  /// Provide a localized value for items that show only an icon.
+  final String? semanticLabel;
 
   /// Callback executed when this item is tapped.
   final VoidCallback? onTap;
@@ -163,6 +168,7 @@ class _FrostedNavbarItemWidgetState extends State<_FrostedNavbarItemWidget>
     with SingleTickerProviderStateMixin {
   late AnimationController _scaleController;
   late Animation<double> _scaleAnimation;
+  bool _showFocus = false;
 
   @override
   void initState() {
@@ -188,6 +194,11 @@ class _FrostedNavbarItemWidgetState extends State<_FrostedNavbarItemWidget>
 
   void _handleTapUp(TapUpDetails details) {
     _scaleController.reverse();
+    _activate();
+  }
+
+  /// Selects the item for taps, keyboard activation, and screen readers.
+  void _activate() {
     widget.controller.selectedIndex = widget.index;
     widget.item.onTap?.call();
     widget.onTabChanged?.call(widget.index);
@@ -205,18 +216,17 @@ class _FrostedNavbarItemWidgetState extends State<_FrostedNavbarItemWidget>
         widget.item.color ?? theme.colorScheme.onSurfaceVariant;
 
     return Expanded(
-      child: GestureDetector(
-        onTapDown: _handleTapDown,
-        onTapUp: _handleTapUp,
-        onTapCancel: _handleTapCancel,
-        behavior: HitTestBehavior.opaque,
-        child: ValueListenableBuilder<int>(
-          valueListenable: widget.controller,
-          builder: (context, currentIndex, _) {
-            final isActive = widget.index == currentIndex;
-            final currentColor = isActive ? activeColor : inactiveColor;
+      child: ValueListenableBuilder<int>(
+        valueListenable: widget.controller,
+        builder: (context, currentIndex, _) {
+          final isActive = widget.index == currentIndex;
+          final currentColor = isActive ? activeColor : inactiveColor;
+          final badge = widget.item.badgeCount ?? 0;
 
-            return AnimatedBuilder(
+          return _interactive(
+            isActive: isActive,
+            badge: badge,
+            child: AnimatedBuilder(
               animation: _scaleAnimation,
               builder: (context, child) =>
                   Transform.scale(scale: _scaleAnimation.value, child: child),
@@ -224,12 +234,18 @@ class _FrostedNavbarItemWidgetState extends State<_FrostedNavbarItemWidget>
                 width: double.infinity,
                 duration: const Duration(milliseconds: 250),
                 curve: Curves.easeOutCubic,
-                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
+                // The 2px focus ring is part of the original 5x3 padding.
+                padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 1),
                 decoration: BoxDecoration(
                   color: isActive
                       ? activeColor.withValues(alpha: 0.15)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: _showFocus ? activeColor : Colors.transparent,
+                    width: 2,
+                    strokeAlign: BorderSide.strokeAlignInside,
+                  ),
                 ),
                 child: TweenAnimationBuilder<Color?>(
                   duration: const Duration(milliseconds: 250),
@@ -283,10 +299,42 @@ class _FrostedNavbarItemWidgetState extends State<_FrostedNavbarItemWidget>
                   },
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
+
+  /// Adds the button semantics, keyboard focus, and tap handling to [child].
+  Widget _interactive({
+    required bool isActive,
+    required int badge,
+    required Widget child,
+  }) => Semantics(
+    container: true,
+    button: true,
+    selected: isActive,
+    label: widget.item.semanticLabel ?? widget.item.title,
+    value: badge > 0 ? '$badge' : null,
+    onTap: _activate,
+    child: FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (value) => setState(() => _showFocus = value),
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => _activate(),
+        ),
+      },
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          onTapDown: _handleTapDown,
+          onTapUp: _handleTapUp,
+          onTapCancel: _handleTapCancel,
+          behavior: HitTestBehavior.opaque,
+          child: child,
+        ),
+      ),
+    ),
+  );
 }

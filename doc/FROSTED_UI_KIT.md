@@ -13,7 +13,7 @@ Welcome to the **`frosted_ui_kit`** Widget Catalog and Technical API Index. This
 | Component | File / Module | Primary Class | Mixin Shortcut | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | **Input Fields** | `inputs.dart` | `AppTextField` | `emailField`, `passwordField`, `nameField`, `textField` | Pre-configured glassmorphic inputs with auto-obscure toggle, icons, and validation. |
-| **Glass Cards** | `cards.dart` | `BlurredCard` | `blurredCard` (`bluredCard`) | Translucent card container with backdrop blur filter (`sigmaX: 10, sigmaY: 10`). |
+| **Glass Cards** | `cards.dart` | `BlurredCard` | `blurredCard` | Translucent card container with backdrop blur filter (`sigmaX: 10, sigmaY: 10`). |
 | **Action Buttons** | `buttons.dart` | `AppButton`, `CircleButton`, `AppFloatingActionButton` | `appButton`, `circleButton`, `backButton`, `appFab` | Multi-styled buttons (`glass`, `colored`, `outlined`, `text`) and floating action buttons. |
 | **Sliding Tabs** | `tabs.dart` | `AppSlidingTabs` | `appSlidingTabs` | Telegram-style animated sliding segmented control with RTL support. |
 | **Bottom Sheets** | `bottom_sheet.dart` | `AppBottomSheet` | `showAppBottomSheet` | Modal bottom sheet with backdrop blur filter and drag indicator. |
@@ -21,8 +21,8 @@ Welcome to the **`frosted_ui_kit`** Widget Catalog and Technical API Index. This
 | **List Tiles** | `list_tile.dart` | `FrostedListSection` | *N/A* | Grouped, glassmorphic settings-style lists with integrated dividers. |
 | **App Bars** | `app_bar.dart` | `FrostedAppBar` | *N/A* | Modern, glassmorphic primary application bar with auto-fitting title and opt-in page search. |
 | **Page Search** | `search.dart`, `search_options.dart`, `search_field.dart` | `FrostedSearchController`, `FrostedSearchOptions`, `FrostedSearchField` | *N/A* | Debounced search button and field inside the app bar. See [FROSTED_SEARCH.md](FROSTED_SEARCH.md). |
-| **Navigation Bars** | `navigation_bar.dart` | `FrostedNavigationButtomBar`, `FrostedNavbarController` | *N/A* | Glassmorphic bottom navigation bar with animated tab selection. |
-| **Screen Layout** | `base_widget.dart` | `BaseWidget` | *Scaffold Wrapper* | Screen wrapper providing integrated `FrostedAppBar` and `FrostedNavigationButtomBar`. |
+| **Navigation Bars** | `navigation_bar.dart` | `FrostedNavigationBottomBar`, `FrostedNavbarController` | *N/A* | Glassmorphic bottom navigation bar with animated tab selection. |
+| **Screen Layout** | `base_widget.dart` | `BaseWidget` | *Scaffold Wrapper* | Screen wrapper providing integrated `FrostedAppBar` and `FrostedNavigationBottomBar`. |
 | **Auth Feature** | `features/auth/` | `AuthScreen`, `AuthController` | *Complete Flow* | Pure UI authentication screens (`login`, `register`, `reset`, `verify`). |
 
 ---
@@ -551,8 +551,8 @@ class SettingsSampleWidget extends StatelessWidget {
 
 ---
 
-### 8. 🖼️ Screen Scaffold Layout (`BaseWidget`, `FrostedAppBar` & `FrostedNavigationButtomBar`)
-Screen scaffold wrapper ensuring consistent layout padding, safe areas, and a floating glass app bar (`FrostedAppBar`) as well as an optional floating glass bottom navigation bar (`FrostedNavigationButtomBar`).
+### 8. 🖼️ Screen Scaffold Layout (`BaseWidget`, `FrostedAppBar` & `FrostedNavigationBottomBar`)
+Screen scaffold wrapper ensuring consistent layout padding, safe areas, and a floating glass app bar (`FrostedAppBar`) as well as an optional floating glass bottom navigation bar (`FrostedNavigationBottomBar`).
 
 #### API & Key Parameters (`BaseWidget`):
 | Parameter | Type | Default | Description |
@@ -570,7 +570,8 @@ Screen scaffold wrapper ensuring consistent layout padding, safe areas, and a fl
 | `statusBarGradientHeight` | `double?` | automatic | Overrides the gradient height. The default covers the safe-area status bar, toolbar, and a small content buffer. |
 | `statusBarGradientOpacity` | `double` | `1` | Scales the gradient strength between `0` and `1`. |
 | `statusBarGradientColor` | `Color?` | theme-aware | Overrides the default theme-aware gradient tint. |
-| `bottomNavigationBar` | `Widget?` | `null` | Optional bottom bar component. |
+| `bottomNavigationBar` | `Widget?` | `null` | Optional bottom bar. The body extends behind it and receives its height as bottom `MediaQuery` padding. |
+| `floatingActionButton` | `Widget?` | `null` | Floating button, placed above `bottomNavigationBar`. |
 | `search` | `FrostedSearchController?` | `null` | Adds a search button to the default app bar and swaps the title for a search field while open. The bar stays visible while searching. See [FROSTED_SEARCH.md](FROSTED_SEARCH.md). |
 | `searchHint` | `String?` | localized "Search" | Placeholder (helper text) of the search field. Empty string shows none. |
 | `searchOptions` | `FrostedSearchOptions` | `FrostedSearchOptions()` | Optional icons, tooltips, hint, button placement, custom buttons, text styles, and keyboard settings of the search. Every field is optional. |
@@ -588,13 +589,16 @@ BaseWidget(
 )
 ```
 
-#### API & Key Parameters (`FrostedNavigationButtomBar`):
+#### API & Key Parameters (`FrostedNavigationBottomBar`):
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `controller` | `FrostedNavbarController` | *Required* | Controller managing the active tab index. |
 | `items` | `List<FrostedNavbarItem>` | *Required* | List of tab items to display (data class). |
 | `action` | `Widget?` | `null` | Optional action widget (e.g. FAB) displayed at the end. |
 | `onTabChanged` | `ValueChanged<int>?` | `null` | Global callback executed when any tab is tapped. |
+
+Each item is a button for screen readers and can be reached and activated with the
+keyboard. Give icon-only items a localized `FrostedNavbarItem.semanticLabel`.
 
 #### Code Usage Example:
 ```dart
@@ -619,7 +623,7 @@ class _MyScreenState extends State<MyScreen> {
       actions: [
         IconButton(icon: const Icon(Icons.settings_outlined), onPressed: () {}),
       ],
-      bottomNavigationBar: FrostedNavigationButtomBar(
+      bottomNavigationBar: FrostedNavigationBottomBar(
         controller: _navController,
         onTabChanged: (index) {
           print('Tab changed to $index');
@@ -739,6 +743,21 @@ The authentication module provides ready-to-use pure UI screens and forms for si
 - **`VerifyEmailFormWidget`**: Email token confirmation form.
 - **`AuthController`**: Pure UI state manager for view modes, loading states, and user feedback.
 
+#### Connecting a backend
+
+Pass a controller with your own `AuthRepository`. Without a controller, every request is
+refused with a localized message. `AuthController.demo()` accepts any credentials and is
+only for examples and tests.
+
+```dart
+final controller = AuthController(repository: MyAuthRepository());
+
+AuthScreen(controller: controller, onLoginSuccess: openHome);
+```
+
+The widget that creates the controller must also dispose it. `AuthController.feedback`
+reports each outcome as an `AuthFeedback` value, so custom screens can translate it.
+
 #### Feature Flags & Custom Overrides
 Both `AuthScreen` and `AuthView` accept the following optional boolean parameters (all default to `true`) to allow you to disable specific authentication flows, making the UI highly reusable across different applications:
 - `showRegisterButton`
@@ -756,6 +775,7 @@ Additionally, you can completely override the default buttons with your own cust
 ```dart
 // Example embedding AuthScreen with disabled features and a custom login button:
 AuthScreen(
+  controller: controller,
   showRegisterButton: false, // Disables registration
   showForgotPasswordButton: false, // Disables forgot password
   showResetTokenButton: false,

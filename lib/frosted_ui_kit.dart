@@ -50,6 +50,7 @@ export 'src/features/auth/data/models/register_request_model.dart';
 export 'src/features/auth/data/models/reset_password_request_model.dart';
 export 'src/features/auth/data/models/user_model.dart';
 export 'src/features/auth/data/repositories/auth_repository_impl.dart';
+export 'src/features/auth/data/repositories/unconfigured_auth_repository.dart';
 
 // Auth Feature - Presentation Layer
 export 'src/features/auth/presentation/controllers/auth_controller.dart';

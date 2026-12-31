@@ -54,5 +54,15 @@
   "searchHint": "بحث",
   "searchOpen": "بحث",
   "searchClose": "إغلاق البحث",
-  "searchClear": "مسح البحث"
+  "searchClear": "مسح البحث",
+  "authTitle": "المصادقة",
+  "authSignedIn": "مرحباً بعودتك، {name}!",
+  "authAccountCreated": "تم إنشاء حساب {email}! يرجى التحقق من بريدك الإلكتروني.",
+  "authResetSent": "تم إرسال رمز إعادة ضبط كلمة المرور إلى {email}!",
+  "authPasswordUpdated": "تم تحديث كلمة المرور بنجاح! يمكنك تسجيل الدخول الآن.",
+  "authEmailVerified": "تم التحقق من البريد الإلكتروني بنجاح!",
+  "authNotConfigured": "تسجيل الدخول غير متاح حالياً.",
+  "buttonLoading": "جارٍ التحميل",
+  "buttonCompleted": "اكتمل",
+  "buttonFailed": "فشلت العملية"
 }

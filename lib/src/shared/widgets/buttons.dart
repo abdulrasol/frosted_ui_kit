@@ -167,7 +167,6 @@ class CircleButton extends StatelessWidget {
       surface = Container(
         height: effectiveSize,
         width: effectiveSize,
-        margin: margin,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: isDark ? null : surfaceColor.withValues(alpha: 0.20),
@@ -302,15 +301,22 @@ class CircleButton extends StatelessWidget {
 
   Widget _wrapWaterDrop(BuildContext context, Widget child) {
     final sigma = FrostedThemeData.of(context).glassBlur;
-    return GlassBackdrop(
-      sigmaX: sigma,
-      sigmaY: sigma,
-      shape: BoxShape.circle,
-      clipBehavior: Clip.antiAlias,
-      child: child,
+    return _withMargin(
+      margin,
+      GlassBackdrop(
+        sigmaX: sigma,
+        sigmaY: sigma,
+        shape: BoxShape.circle,
+        clipBehavior: Clip.antiAlias,
+        child: child,
+      ),
     );
   }
 }
+
+/// Places [margin] outside a glass surface, so the backdrop blur never covers it.
+Widget _withMargin(EdgeInsetsGeometry? margin, Widget child) =>
+    margin == null ? child : Padding(padding: margin, child: child);
 
 class _PressScale extends StatefulWidget {
   const _PressScale({required this.child, required this.enabled});
@@ -532,7 +538,6 @@ class AppButton extends StatelessWidget {
       final buttonSurface = Container(
         height: height,
         width: width,
-        margin: margin,
         decoration: BoxDecoration(
           borderRadius: effectiveRadius,
           color: isDark ? null : surfaceColor.withValues(alpha: 0.18),
@@ -580,12 +585,15 @@ class AppButton extends StatelessWidget {
           ),
         ),
       );
-      return GlassBackdrop(
-        sigmaX: tokens.glassBlur,
-        sigmaY: tokens.glassBlur,
-        borderRadius: effectiveRadius,
-        clipBehavior: clipBehavior,
-        child: buttonSurface,
+      return _withMargin(
+        margin,
+        GlassBackdrop(
+          sigmaX: tokens.glassBlur,
+          sigmaY: tokens.glassBlur,
+          borderRadius: effectiveRadius,
+          clipBehavior: clipBehavior,
+          child: buttonSurface,
+        ),
       );
     }
 
@@ -825,6 +833,7 @@ mixin Buttons {
     Color? selectedIconColor,
   }) {
     return circleButton(
+      key: key,
       context: context,
       icon: icon,
       onPressed: onPressed,
@@ -1059,21 +1068,42 @@ class AppFloatingActionButton extends StatelessWidget {
     final isExtended = title != null;
 
     if (!isExtended) {
+      final accent = role.resolveColors(context);
+      // Outlined and text buttons have no surface of their own, so they use the
+      // solid treatment with a transparent fill.
+      final (circleStyle, surfaceColor) = switch (style) {
+        AppButtonStyle.glass || AppButtonStyle.waterDrop => (
+          CircleButtonStyle.waterDrop,
+          backgroundColor,
+        ),
+        AppButtonStyle.colored => (CircleButtonStyle.solid, backgroundColor),
+        AppButtonStyle.outlined || AppButtonStyle.text => (
+          CircleButtonStyle.solid,
+          backgroundColor ?? Colors.transparent,
+        ),
+      };
+      final isOutlined = style == AppButtonStyle.outlined;
       return CircleButton(
-        key: key,
         icon: icon!,
         onPressed: onPressed,
         size: 56.0, // Standard FAB size
         sigmaX: sigmaX,
         sigmaY: sigmaY,
         role: role,
-        glassColor: style == AppButtonStyle.glass ? backgroundColor : null,
-        borderColor:
-            borderColor ??
-            (style == AppButtonStyle.outlined
-                ? Theme.of(context).primaryColor
-                : null),
-        borderWidth: borderWidth,
+        style: circleStyle,
+        glassColor: surfaceColor,
+        selectedIconColor: switch (circleStyle) {
+          CircleButtonStyle.solid =>
+            (role == FrostedActionRole.primary
+                    ? FrostedThemeData.of(context).contentColor
+                    : null) ??
+                (style == AppButtonStyle.colored
+                    ? accent.onAccent
+                    : accent.accent),
+          _ => null,
+        },
+        borderColor: borderColor ?? (isOutlined ? accent.accent : null),
+        borderWidth: borderWidth ?? (isOutlined ? 1.5 : null),
         border: border,
         margin: margin,
         boxShadow: boxShadow,
@@ -1081,7 +1111,6 @@ class AppFloatingActionButton extends StatelessWidget {
     }
 
     return AppButton(
-      key: key,
       title: title,
       icon: icon,
       style: style,

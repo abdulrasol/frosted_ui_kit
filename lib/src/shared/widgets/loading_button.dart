@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:frosted_ui_kit/src/core/l10n/arb/app_localizations.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/buttons.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/loading.dart';
 
@@ -65,9 +66,9 @@ class FrostLoadingButton extends StatelessWidget with Buttons {
     this.isFullWidth = true,
     this.collapseOnLoading = false,
     this.loadingColor,
-    this.loadingLabel = 'Loading',
-    this.successLabel = 'Completed',
-    this.errorLabel = 'Action failed',
+    this.loadingLabel,
+    this.successLabel,
+    this.errorLabel,
   });
 
   /// The controller that drives the state of the button.
@@ -136,17 +137,24 @@ class FrostLoadingButton extends StatelessWidget with Buttons {
   final Color? loadingColor;
 
   /// Accessible label announced while loading.
-  final String loadingLabel;
+  ///
+  /// Defaults to the localized "Loading".
+  final String? loadingLabel;
 
   /// Accessible label announced after success.
-  final String successLabel;
+  ///
+  /// Defaults to the localized "Completed".
+  final String? successLabel;
 
   /// Accessible label announced after an error.
-  final String errorLabel;
+  ///
+  /// Defaults to the localized "Action failed".
+  final String? errorLabel;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = FrostedAppLocalizations.of(context);
 
     // Default colors for feedback states
     final resolvedSuccessColor = successColor ?? Colors.green.shade600;
@@ -236,9 +244,12 @@ class FrostLoadingButton extends StatelessWidget with Buttons {
 
             final statusLabel = switch (state) {
               FrostLoadingButtonState.idle => title,
-              FrostLoadingButtonState.loading => loadingLabel,
-              FrostLoadingButtonState.success => successLabel,
-              FrostLoadingButtonState.error => errorLabel,
+              FrostLoadingButtonState.loading =>
+                loadingLabel ?? l10n?.buttonLoading ?? 'Loading',
+              FrostLoadingButtonState.success =>
+                successLabel ?? l10n?.buttonCompleted ?? 'Completed',
+              FrostLoadingButtonState.error =>
+                errorLabel ?? l10n?.buttonFailed ?? 'Action failed',
             };
 
             return Semantics(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui_kit/frosted_ui_kit.dart';
 
 import 'screens/app_bar_catalog.dart';
+import 'screens/auth_catalog.dart';
 import 'screens/search_catalog.dart';
 import 'screens/bottom_sheet_catalog.dart';
 import 'screens/buttons_catalog.dart';
@@ -68,7 +69,7 @@ class _CatalogHomeScreenState extends State<CatalogHomeScreen>
           onPressed: () {
             Navigator.of(
               context,
-            ).push(MaterialPageRoute(builder: (_) => const AuthScreen()));
+            ).push(MaterialPageRoute(builder: (_) => const AuthCatalog()));
           },
         ),
         circleButton(
@@ -79,7 +80,7 @@ class _CatalogHomeScreenState extends State<CatalogHomeScreen>
           onPressed: () => _showCatalogSettings(context),
         ),
       ],
-      bottomNavigationBar: FrostedNavigationButtomBar(
+      bottomNavigationBar: FrostedNavigationBottomBar(
         controller: _navController,
         items: [
           FrostedNavbarItem(

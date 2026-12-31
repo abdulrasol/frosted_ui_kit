@@ -173,3 +173,4 @@
 | 2026-11-07 | D1: المساحة الضيقة فوق الكيبورد | إزالة حد 220px وإضافة اختبار تمرير والوصول لآخر المحتوى | flutter analyze ناجح؛ dialog_layout_test ناجح |
 | 2026-11-07 | D1: إدخال النص | Done وSubmit موحدان، منع التأكيد المكرر وفصل الأفعال عن المحتوى | اختبارات input_dialog_test وdialog_layout_test |
 | 2026-11-07 | إكمال D1 | اختبار RTL بحجم نص 2x، portrait/landscape، keyboard open/close، Done/Submit/Cancel/back، وتحديث Catalog | flutter analyze ناجح؛ 3 اختبارات widget ناجحة. لا يشمل اختباراً يدوياً على جهاز فعلي |
+| 2026-12-31 | Release 2.2.1 | Fixed nine confirmed defects (auth fallback, glass margins, navigation accessibility, keys, bar insets, FAB style, asset size, localization) and added migration docs | One test per fix in test/release_2_2_1_test.dart |

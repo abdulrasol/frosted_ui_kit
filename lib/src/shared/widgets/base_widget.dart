@@ -122,6 +122,11 @@ class BaseWidget extends StatefulWidget {
   final VoidCallback? backAction;
 
   /// Optional bottom navigation bar displayed at the bottom of the screen.
+  ///
+  /// [child] still extends behind the glass. Its [MediaQuery] bottom padding
+  /// includes the bar, so scroll views without explicit padding and [SafeArea]
+  /// keep their last content above it. The [floatingActionButton] also sits
+  /// above the bar.
   final Widget? bottomNavigationBar;
 
   /// Turns on the standard page search of the default [FrostedAppBar].
@@ -303,7 +308,20 @@ class _BaseWidgetState extends State<BaseWidget> {
       extendBody: widget.bottomNavigationBar != null,
       appBar: widget.isHideAppbar ? null : widget.appbar,
       floatingActionButton: widget.floatingActionButton,
-      // bottomNavigationBar: bottomNavigationBar,
+      // The scaffold slot reports the bar height to the body as bottom padding
+      // and keeps the floating action button and snack bars above the bar.
+      bottomNavigationBar: widget.bottomNavigationBar == null
+          ? null
+          : Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.horizontalPadding,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [widget.bottomNavigationBar!],
+              ),
+            ),
       body: Stack(
         children: [
           NotificationListener<ScrollNotification>(
@@ -311,13 +329,6 @@ class _BaseWidgetState extends State<BaseWidget> {
             child: widget.child,
           ),
 
-          if (widget.bottomNavigationBar != null)
-            Positioned(
-              bottom: 0,
-              right: context.horizontalPadding,
-              left: context.horizontalPadding,
-              child: widget.bottomNavigationBar!,
-            ),
           if (widget.showStatusBarGradient)
             Positioned(
               top: 0,

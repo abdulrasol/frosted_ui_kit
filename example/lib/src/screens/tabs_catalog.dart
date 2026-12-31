@@ -26,7 +26,7 @@ class _TabsCatalogState extends State<TabsCatalog> with Tabs, Buttons, Cards {
   Widget build(BuildContext context) {
     return BaseWidget(
       title: 'Tabs Playground',
-      bottomNavigationBar: FrostedNavigationButtomBar(
+      bottomNavigationBar: FrostedNavigationBottomBar(
         action: _buildFab(),
         controller: _navController,
         items: [

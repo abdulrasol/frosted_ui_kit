@@ -11,7 +11,7 @@ class Home extends StatelessWidget with Buttons {
     return BaseWidget(
       title: 'Home',
       actions: [
-        cricleButton(
+        circleButton(
           context: context,
           icon: Icons.login,
           onPressed: () {

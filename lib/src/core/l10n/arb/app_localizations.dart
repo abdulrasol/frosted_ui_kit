@@ -434,6 +434,66 @@ abstract class FrostedAppLocalizations {
   /// In en, this message translates to:
   /// **'Clear search'**
   String get searchClear;
+
+  /// No description provided for @authTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication'**
+  String get authTitle;
+
+  /// No description provided for @authSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, {name}!'**
+  String authSignedIn(String name);
+
+  /// No description provided for @authAccountCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created for {email}! Please verify your email.'**
+  String authAccountCreated(String email);
+
+  /// No description provided for @authResetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset token sent to {email}!'**
+  String authResetSent(String email);
+
+  /// No description provided for @authPasswordUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated successfully! You can now sign in.'**
+  String get authPasswordUpdated;
+
+  /// No description provided for @authEmailVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified successfully!'**
+  String get authEmailVerified;
+
+  /// No description provided for @authNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is not available yet.'**
+  String get authNotConfigured;
+
+  /// No description provided for @buttonLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get buttonLoading;
+
+  /// No description provided for @buttonCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get buttonCompleted;
+
+  /// No description provided for @buttonFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Action failed'**
+  String get buttonFailed;
 }
 
 class _FrostedAppLocalizationsDelegate

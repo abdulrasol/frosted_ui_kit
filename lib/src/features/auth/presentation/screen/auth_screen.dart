@@ -11,7 +11,10 @@ import 'package:frosted_ui_kit/src/shared/widgets/tabs.dart';
 ///
 /// Designed to be reusable across apps with customizable callbacks and controllers.
 class AuthScreen extends StatelessWidget {
-  /// Optional pre-configured [AuthController] instance.
+  /// The controller connected to your [AuthRepository].
+  ///
+  /// Without it every request is refused with a message, because the kit has
+  /// no backend of its own. Use [AuthController.demo] in examples and tests.
   final AuthController? controller;
 
   /// Called after a successful login flow.
@@ -60,7 +63,7 @@ class AuthScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BaseWidget(
-      title: 'Authentication',
+      title: FrostedAppLocalizations.of(context)?.authTitle ?? 'Authentication',
       child: AuthView(
         controller: controller,
         onLoginSuccess: onLoginSuccess,
@@ -81,7 +84,8 @@ class AuthScreen extends StatelessWidget {
 
 /// The embeddable view containing the sliding tabs and auth forms.
 class AuthView extends StatefulWidget with Tabs {
-  /// Optional controller. When omitted, a disposable demo controller is used.
+  /// The controller connected to your [AuthRepository]. When omitted, every
+  /// request is refused with a message.
   final AuthController? controller;
 
   /// Called after a successful login flow.
@@ -149,7 +153,7 @@ class _AuthViewState extends State<AuthView> {
     if (widget.controller != null) {
       _controller = widget.controller!;
     } else {
-      _controller = AuthController.create();
+      _controller = AuthController.unconfigured();
       _createdControllerLocally = true;
     }
     _controller.addListener(_onStateChanged);
@@ -166,8 +170,10 @@ class _AuthViewState extends State<AuthView> {
 
   void _onStateChanged() {
     if (!mounted) return;
-    final success = _controller.successMessage;
-    final error = _controller.errorMessage;
+    final feedback = _feedbackText();
+    final failed = _controller.errorMessage != null;
+    final success = failed ? null : feedback ?? _controller.successMessage;
+    final error = failed ? feedback ?? _controller.errorMessage : null;
 
     final targetIndex = _controller.currentMode == AuthViewMode.register
         ? 1
@@ -189,6 +195,23 @@ class _AuthViewState extends State<AuthView> {
         SnackBar(content: Text(error), backgroundColor: Colors.red),
       );
     }
+  }
+
+  /// Translates the controller's latest outcome, or returns null when it only
+  /// carries a message from the repository.
+  String? _feedbackText() {
+    final l10n = FrostedAppLocalizations.of(context);
+    if (l10n == null) return null;
+    final detail = _controller.feedbackDetail ?? '';
+    return switch (_controller.feedback) {
+      AuthFeedback.signedIn => l10n.authSignedIn(detail),
+      AuthFeedback.accountCreated => l10n.authAccountCreated(detail),
+      AuthFeedback.resetSent => l10n.authResetSent(detail),
+      AuthFeedback.passwordUpdated => l10n.authPasswordUpdated,
+      AuthFeedback.emailVerified => l10n.authEmailVerified,
+      AuthFeedback.notConfigured => l10n.authNotConfigured,
+      null => null,
+    };
   }
 
   void _onTabSelected(int index) {

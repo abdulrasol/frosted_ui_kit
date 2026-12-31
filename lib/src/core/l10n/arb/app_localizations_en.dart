@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -177,4 +176,41 @@ class FrostedAppLocalizationsEn extends FrostedAppLocalizations {
 
   @override
   String get searchClear => 'Clear search';
+
+  @override
+  String get authTitle => 'Authentication';
+
+  @override
+  String authSignedIn(String name) {
+    return 'Welcome back, $name!';
+  }
+
+  @override
+  String authAccountCreated(String email) {
+    return 'Account created for $email! Please verify your email.';
+  }
+
+  @override
+  String authResetSent(String email) {
+    return 'Password reset token sent to $email!';
+  }
+
+  @override
+  String get authPasswordUpdated =>
+      'Password updated successfully! You can now sign in.';
+
+  @override
+  String get authEmailVerified => 'Email verified successfully!';
+
+  @override
+  String get authNotConfigured => 'Sign-in is not available yet.';
+
+  @override
+  String get buttonLoading => 'Loading';
+
+  @override
+  String get buttonCompleted => 'Completed';
+
+  @override
+  String get buttonFailed => 'Action failed';
 }

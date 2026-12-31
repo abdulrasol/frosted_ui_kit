@@ -111,7 +111,6 @@ class BlurredCard extends StatelessWidget {
     final containerWidget = Container(
       height: height,
       width: width,
-      margin: margin,
       padding: padding,
       decoration: BoxDecoration(
         color: defaultColor,
@@ -123,7 +122,7 @@ class BlurredCard extends StatelessWidget {
       child: child,
     );
 
-    return GlassBackdrop(
+    final surface = GlassBackdrop(
       enabled: !shouldDisableBlur,
       sigmaX: blurX,
       sigmaY: blurY,
@@ -132,6 +131,8 @@ class BlurredCard extends StatelessWidget {
       clipBehavior: clipBehavior,
       child: containerWidget,
     );
+    // The margin stays outside the backdrop so only the card itself is blurred.
+    return margin == null ? surface : Padding(padding: margin!, child: surface);
   }
 }
 
@@ -203,6 +204,7 @@ mixin Cards {
     bool? disableBlur,
   }) {
     return blurredCard(
+      key: key,
       context: context,
       borderRadius: borderRadius,
       height: height,

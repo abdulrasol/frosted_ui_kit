@@ -54,5 +54,36 @@
   "searchHint": "Search",
   "searchOpen": "Search",
   "searchClose": "Close search",
-  "searchClear": "Clear search"
+  "searchClear": "Clear search",
+  "authTitle": "Authentication",
+  "authSignedIn": "Welcome back, {name}!",
+  "@authSignedIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authAccountCreated": "Account created for {email}! Please verify your email.",
+  "@authAccountCreated": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authResetSent": "Password reset token sent to {email}!",
+  "@authResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authPasswordUpdated": "Password updated successfully! You can now sign in.",
+  "authEmailVerified": "Email verified successfully!",
+  "authNotConfigured": "Sign-in is not available yet.",
+  "buttonLoading": "Loading",
+  "buttonCompleted": "Completed",
+  "buttonFailed": "Action failed"
 }

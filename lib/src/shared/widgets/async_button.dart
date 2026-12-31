@@ -39,9 +39,9 @@ class FrostedAsyncButton extends StatefulWidget {
     this.isFullWidth = true,
     this.collapseOnLoading = false,
     this.loadingColor,
-    this.loadingLabel = 'Loading',
-    this.successLabel = 'Completed',
-    this.errorLabel = 'Action failed',
+    this.loadingLabel,
+    this.successLabel,
+    this.errorLabel,
     this.feedbackDuration = const Duration(milliseconds: 1200),
   });
 
@@ -112,13 +112,19 @@ class FrostedAsyncButton extends StatefulWidget {
   final Color? loadingColor;
 
   /// Accessible loading-state label.
-  final String loadingLabel;
+  ///
+  /// Defaults to the localized "Loading".
+  final String? loadingLabel;
 
   /// Accessible success-state label.
-  final String successLabel;
+  ///
+  /// Defaults to the localized "Completed".
+  final String? successLabel;
 
   /// Accessible error-state label.
-  final String errorLabel;
+  ///
+  /// Defaults to the localized "Action failed".
+  final String? errorLabel;
 
   /// Time success/error feedback remains visible before returning to idle.
   ///

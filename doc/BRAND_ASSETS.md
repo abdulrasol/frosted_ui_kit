@@ -10,6 +10,8 @@ The source logo is available at:
 
 `assets/brand/frosted_ui_kit_logo.png`
 
+It is not bundled into applications that use the package.
+
 The same source is copied into the example app so native platform icons and
 the Flutter asset catalog remain visually aligned.
 

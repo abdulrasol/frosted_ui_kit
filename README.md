@@ -30,7 +30,7 @@ the lower-level widgets and mixins when you need full control.
 - ⚡ **Telegram-Style Fluidity**: Dynamic sliding tabs, responsive micro-animations, floating rounded containers, and interactive control surfaces.
 - 📱 **Standardized Component Suite**:
   - **`BaseWidget`**: Foundational layout wrapper with integrated glassmorphic app bar (`FrostedAppBar`) and optional scroll-to-hide behavior.
-  - **`BluredCard` & `Cards`**: Glassmorphic container widgets with customizable blur intensity.
+  - **`BlurredCard` & `Cards`**: Glassmorphic container widgets with customizable blur intensity.
   - **`AppButton` & `CircleButton`**: Multi-styled buttons supporting `glass`, `colored`, `outlined`, `text`, and `waterDrop` styles.
   - **`AppSlidingTabs` & `Tabs`**: Telegram-inspired smooth sliding segmented controls.
   - **`AppBottomSheet` & `BottomSheets`**: Glassmorphic modal bottom sheets.
@@ -56,7 +56,7 @@ Use this index when you are looking for a specific UI pattern:
 | Lists | `FrostedListSection`, `FrostedListTile` | Grouped glass settings lists with selected state, icon capsules, dividers, and semantic interaction. |
 | Steppers | `FrostedStepper`, `Steppers`, `FrostedStepperController` | Horizontal or vertical progress steps with numbers or custom icons, images, Lottie, and widgets through `stepBuilder`. |
 | Loading | `AppLoadingIndicator` | Reusable Lottie-based loading indicator. |
-| Auth UI | `AuthScreen`, `AuthView` | Generic login, registration, reset-password, and email-verification screens with feature flags. |
+| Auth UI | `AuthScreen`, `AuthView` | Generic login, registration, reset-password, and email-verification screens with feature flags. Pass an `AuthController` with your own `AuthRepository`; without one, every request is refused. |
 
 For the complete API and copy-paste examples, open the
 [widget catalog](https://subultech.top/packages/frostuikit/) or the generated
@@ -83,7 +83,7 @@ Add `frosted_ui_kit` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  frosted_ui_kit: ^2.1.0
+  frosted_ui_kit: ^2.2.1
 ```
 
 Import the package:
@@ -220,6 +220,9 @@ All components in `frosted_ui_kit` adhere to strict 100% DartDoc coverage standa
 
 For upgrade instructions and compatibility-safe API migrations, see the
 [migration guide](https://github.com/abdulrasol/frosted_ui_kit/blob/main/doc/MIGRATION_GUIDE.md).
+
+Moving from `floating_kit`? See
+[Migrating from floating_kit](https://github.com/abdulrasol/frosted_ui_kit/blob/main/doc/MIGRATING_FROM_FLOATING_KIT.md).
 
 ## 📦 Package links
 

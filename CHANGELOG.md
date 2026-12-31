@@ -1,3 +1,30 @@
+## 2.2.1
+
+See the [migration guide](https://github.com/abdulrasol/frosted_ui_kit/blob/main/doc/MIGRATION_GUIDE.md)
+before upgrading.
+
+* **Security**: `AuthScreen` and `AuthView` without a `controller` now refuse
+  every request. They used an in-memory mock that accepted any credentials.
+  `AuthController.create()` behaves the same and is deprecated;
+  `AuthController.demo()` is the explicit mock for examples and tests.
+* **Fix**: `margin` on `BlurredCard`, `CircleButton` and `AppButton` is no longer
+  blurred.
+* **Fix**: `BaseWidget` keeps the floating button, snack bars, and the end of
+  lists above `bottomNavigationBar`.
+* **Fix**: `FrostedNavigationBottomBar` and `AppFloatingActionButton` accept a
+  `GlobalKey`. `cricleButton` and `bluredCard` pass their `key` on.
+* **Fix**: Icon-only `AppFloatingActionButton` follows `style` and
+  `backgroundColor`.
+* **Fix**: Sign-in screens show their success message, which was cleared before
+  it appeared.
+* **Accessibility**: Navigation items are buttons with a selected state for
+  screen readers, and work with the keyboard. Added
+  `FrostedNavbarItem.semanticLabel` for icon-only items.
+* **Localization**: Preset field labels, loading button states, and all sign-in
+  messages are available in English and Arabic. Added `AuthController.feedback`.
+* **Size**: The 1.5 MB logo is no longer bundled into applications.
+* **Docs**: Added `doc/MIGRATING_FROM_FLOATING_KIT.md` and corrected old names.
+
 ## 2.2.0
 
 * **Feature**: `BaseWidget` can now shape its top gradient with
