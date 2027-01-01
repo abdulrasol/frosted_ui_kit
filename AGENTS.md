@@ -86,6 +86,11 @@ The UI components in this repository constitute **`frosted_ui_kit`**, a Flutter 
   [doc/MIGRATION_GUIDE.md](doc/MIGRATION_GUIDE.md) in the same pull request. When a release
   adds a replacement for a `floating_kit` piece, update the table in
   [doc/MIGRATING_FROM_FLOATING_KIT.md](doc/MIGRATING_FROM_FLOATING_KIT.md) too.
+- **Generated and shipped files**: After adding or changing a public widget, run
+  `dart run tool/widget_list.dart`. Update the matching file in `skills/` too. A test fails
+  when the list is old or a skill names a widget that does not exist.
+- **Blur rules**: Build glass only with `GlassBackdrop` or `BlurredCard`. Use the theme's blur
+  tokens, never new numbers. Do not fade glass; slide or scale it.
 - **Correct names only**: Never use the deprecated spellings listed in
   [doc/FROSTED_API_STABILITY.md](doc/FROSTED_API_STABILITY.md) in new code or examples.
 - **IDE Hover Clarity**: Ensure tooltips and auto-complete provide rich contextual explanations for developers using `frosted_ui_kit`.

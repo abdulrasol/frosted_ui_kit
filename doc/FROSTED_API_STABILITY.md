@@ -15,7 +15,7 @@ The public entry point is intentionally grouped into these API areas:
 | Navigation | `FrostedAppBar`, `FrostedSearchController`, `FrostedSearchOptions`, `FrostedSearchField`, `FrostedNavigationBottomBar`, `FrostedNavbarController` |
 | Buttons and loading | `AppButton`, `CircleButton`, `FrostedButton`, `FrostedAsyncButton`, `FrostLoadingButton` |
 | Inputs and modals | `AppTextField`, `AppDialog`, `AppBottomSheet` |
-| Design system | `FrostedThemeData`, `FrostedPerformance`, `FrostedPerformanceData` |
+| Design system | `FrostedThemeData`, `FrostedPerformance`, `FrostedPerformanceData`, `FrostedAutoPerformance`, `FrostedSolidScope`, `FrostedGlassGroup` |
 | Supporting components | tabs, steppers, list tiles, loading indicators, localization, and generic auth types |
 
 The auth data and domain exports remain public for 1.x compatibility. New

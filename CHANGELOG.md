@@ -1,3 +1,25 @@
+## 2.3.0
+
+See the [migration guide](https://github.com/abdulrasol/frosted_ui_kit/blob/main/doc/MIGRATION_GUIDE.md)
+for the small visual changes.
+
+* **Performance**: Added `FrostedGlassGroup`, which draws neighboring glass
+  surfaces from one shared blur. The app bar uses it for its title and buttons.
+* **Performance**: Blur defaults are reduced from seven strengths to two, so
+  surfaces can share a blur: `FrostedThemeData.controlBlur` (8) and
+  `FrostedThemeData.overlayBlur` (16).
+* **Performance**: Added `FrostedSolidScope` and `FrostedPerformance.solid` for
+  scrolling content without blur.
+* **Performance**: Added `FrostedAutoPerformance`, which lowers the blur when
+  frames are slow.
+* **Performance**: The app bar and dialogs no longer fade their glass.
+* **Accessibility**: Surfaces turn solid when the platform asks for high
+  contrast.
+* **Theme**: Glass buttons and `FrostedListSection` follow `glassBlur` instead of
+  a fixed 10. Their `sigmaX` and `sigmaY` are nullable.
+* **AI agents**: Added package skills in `skills/` and a generated
+  `doc/WIDGET_LIST.md`, both checked by tests.
+
 ## 2.2.1
 
 See the [migration guide](https://github.com/abdulrasol/frosted_ui_kit/blob/main/doc/MIGRATION_GUIDE.md)

@@ -25,7 +25,7 @@ void main() {
       );
 
       final blur = tester.widget<BackdropFilter>(find.byType(BackdropFilter));
-      expect(blur.filter.toString(), contains('5.0'));
+      expect(blur.filter.toString(), contains('8.0'));
       expect(find.byType(AnimatedScale), findsOneWidget);
     });
 

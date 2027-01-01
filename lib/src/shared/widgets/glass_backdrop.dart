@@ -7,8 +7,8 @@ import 'package:frosted_ui_kit/src/utils/frosted_performance.dart';
 ///
 /// Bounds each filter to its shape, applies performance settings once, and
 /// avoids adding another blur inside an already blurred ancestor surface.
-/// Independent sibling surfaces retain independent filters: overlapping glass
-/// must not share a backdrop key automatically.
+/// Siblings share a blur only inside a [FrostedGlassGroup], because overlapping
+/// glass must not share a backdrop.
 class GlassBackdrop extends StatelessWidget {
   /// Creates a bounded backdrop without changing the child's decoration.
   const GlassBackdrop({
@@ -49,6 +49,19 @@ class GlassBackdrop extends StatelessWidget {
     final ancestor = context.dependOnInheritedWidgetOfExactType<_GlassScope>();
     final x = sigmaX * settings.blurScale;
     final y = sigmaY * settings.blurScale;
+    if (settings.opaque) {
+      // Tints stay translucent; the base under them hides the page.
+      return ancestor != null
+          ? child
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                shape: shape,
+                borderRadius: shape == BoxShape.circle ? null : borderRadius,
+              ),
+              child: _GlassScope(child: child),
+            );
+    }
     if (!FrostedPerformance.shouldBlur(
           context,
           disableBlur: enabled == null ? null : !enabled!,
@@ -58,7 +71,8 @@ class GlassBackdrop extends StatelessWidget {
         ancestor != null) {
       return child;
     }
-    final filtered = BackdropFilter(
+    // Joins the nearest FrostedGlassGroup; without one it blurs on its own.
+    final filtered = BackdropFilter.grouped(
       filter: ImageFilter.blur(sigmaX: x, sigmaY: y),
       child: _GlassScope(child: child),
     );

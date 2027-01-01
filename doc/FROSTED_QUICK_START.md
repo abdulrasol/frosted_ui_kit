@@ -9,7 +9,7 @@ Add the package from pub.dev to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  frosted_ui_kit: ^2.2.1
+  frosted_ui_kit: ^2.3.0
 ```
 
 Then run `flutter pub get`.

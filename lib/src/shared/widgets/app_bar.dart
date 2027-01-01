@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:frosted_ui_kit/src/core/l10n/arb/app_localizations.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/buttons.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/cards.dart';
+import 'package:frosted_ui_kit/src/shared/widgets/glass_group.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/search.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/search_field.dart';
 import 'package:frosted_ui_kit/src/shared/widgets/search_options.dart';
@@ -100,10 +101,10 @@ class FrostedAppBar extends StatelessWidget
   /// Ignored when [search] is null.
   final FrostedSearchOptions searchOptions;
 
-  /// Horizontal backdrop blur intensity (defaults to 6.0).
+  /// Horizontal backdrop blur intensity (defaults to [FrostedThemeData.appBarBlur]).
   final double? sigmaX;
 
-  /// Vertical backdrop blur intensity (defaults to 6.0).
+  /// Vertical backdrop blur intensity (defaults to [FrostedThemeData.appBarBlur]).
   final double? sigmaY;
 
   /// Custom translucent background color tint.
@@ -157,94 +158,97 @@ class FrostedAppBar extends StatelessWidget
       bottom: false,
       child: Container(
         margin: const EdgeInsets.all(5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              spacing: 8,
-              children: [
-                if (leading != null)
-                  leading!
-                else if (canPop)
-                  backButton(context, onTap: backAction)
-                else
-                  const SizedBox.shrink(),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    spacing: 8,
-                    children: [
-                      if (searching)
-                        Flexible(
-                          child: _buildSearchSurface(
-                            context,
-                            defaultTitleColor,
-                          ),
-                        )
-                      else if (titleWidget != null)
-                        Flexible(
-                          fit: FlexFit.loose,
-                          child: AnimatedOpacity(
-                            opacity: collapsed ? 0 : 1,
-                            duration: const Duration(milliseconds: 180),
-                            child: ExcludeSemantics(
-                              excluding: collapsed,
-                              child: titleWidget!,
+        // The title and the buttons never overlap, so they share one blur.
+        child: FrostedGlassGroup(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                spacing: 8,
+                children: [
+                  if (leading != null)
+                    leading!
+                  else if (canPop)
+                    backButton(context, onTap: backAction)
+                  else
+                    const SizedBox.shrink(),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      spacing: 8,
+                      children: [
+                        if (searching)
+                          Flexible(
+                            child: _buildSearchSurface(
+                              context,
+                              defaultTitleColor,
                             ),
-                          ),
-                        )
-                      else if (title != null)
-                        Flexible(
-                          fit: FlexFit.loose,
-                          child: AnimatedOpacity(
-                            opacity: collapsed ? 0 : 1,
-                            duration: const Duration(milliseconds: 180),
-                            child: ExcludeSemantics(
-                              excluding: collapsed,
-                              child: blurredCard(
-                                padding:
-                                    padding ??
-                                    const EdgeInsets.symmetric(horizontal: 16),
-                                margin: margin,
-                                borderRadius: borderRadius,
-                                border: border,
-                                sigmaX:
-                                    sigmaX ??
-                                    FrostedThemeData.of(context).appBarBlur,
-                                sigmaY:
-                                    sigmaY ??
-                                    FrostedThemeData.of(context).appBarBlur,
-                                // Keep the title surface visually aligned with
-                                // water-drop controls on Android, where the
-                                // card fallback intentionally skips blur.
-                                color: glassColor ?? defaultTitleColor,
-                                boxShadow: boxShadow,
-                                height: 48,
-                                context: context,
-                                child: Center(
-                                  widthFactor: 1.0,
-                                  child: Text(
-                                    title!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
+                          )
+                        else if (titleWidget != null)
+                          Flexible(
+                            fit: FlexFit.loose,
+                            child: _CollapsibleTitle(
+                              collapsed: collapsed,
+                              child: ExcludeSemantics(
+                                excluding: collapsed,
+                                child: titleWidget!,
+                              ),
+                            ),
+                          )
+                        else if (title != null)
+                          Flexible(
+                            fit: FlexFit.loose,
+                            child: _CollapsibleTitle(
+                              collapsed: collapsed,
+                              child: ExcludeSemantics(
+                                excluding: collapsed,
+                                child: blurredCard(
+                                  padding:
+                                      padding ??
+                                      const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                      ),
+                                  margin: margin,
+                                  borderRadius: borderRadius,
+                                  border: border,
+                                  sigmaX:
+                                      sigmaX ??
+                                      FrostedThemeData.of(context).appBarBlur,
+                                  sigmaY:
+                                      sigmaY ??
+                                      FrostedThemeData.of(context).appBarBlur,
+                                  // Keep the title surface visually aligned with
+                                  // water-drop controls on Android, where the
+                                  // card fallback intentionally skips blur.
+                                  color: glassColor ?? defaultTitleColor,
+                                  boxShadow: boxShadow,
+                                  height: 48,
+                                  context: context,
+                                  child: Center(
+                                    widthFactor: 1.0,
+                                    child: Text(
+                                      title!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        )
-                      else
-                        const SizedBox.shrink(),
-                      ..._buildTrailing(context, searching: searching),
-                    ],
+                          )
+                        else
+                          const SizedBox.shrink(),
+                        ..._buildTrailing(context, searching: searching),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -338,5 +342,39 @@ class FrostedAppBar extends StatelessWidget
         ],
       ),
     ];
+  }
+}
+
+/// Slides the title out of the bar instead of fading it, because fading glass
+/// needs an extra layer on every frame.
+class _CollapsibleTitle extends StatelessWidget {
+  const _CollapsibleTitle({required this.collapsed, required this.child});
+
+  final bool collapsed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final distance = MediaQuery.viewPaddingOf(context).top + 72;
+    return IgnorePointer(
+      ignoring: collapsed,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: collapsed ? 1 : 0),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        // Opacity 0 and 1 add no layer. It hides the title once it has left, in
+        // case the bar is not at the top of the screen.
+        builder: (context, value, child) => Opacity(
+          opacity: value == 1 ? 0 : 1,
+          child: Transform.translate(
+            offset: Offset(0, -distance * value),
+            child: child,
+          ),
+        ),
+        child: child,
+      ),
+    );
   }
 }

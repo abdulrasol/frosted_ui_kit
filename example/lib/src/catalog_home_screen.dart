@@ -134,153 +134,161 @@ class _CatalogHomeScreenState extends State<CatalogHomeScreen>
           Center(
             child: SizedBox(
               width: _compactPreview ? 360 : double.infinity,
-              child: ListView(
-                padding: EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  top: context.topPadding,
-                  bottom: 16,
-                ),
-                children: [
-                  SizedBox(height: context.appBarHeight),
+              // One blur for all cards of the page.
+              child: FrostedGlassGroup(
+                child: ListView(
+                  padding: EdgeInsets.only(
+                    left: 16,
+                    right: 16,
+                    top: context.topPadding,
+                    bottom: 16,
+                  ),
+                  children: [
+                    SizedBox(height: context.appBarHeight),
 
-                  // Hero Section
-                  blurredCard(
-                    context: context,
-                    padding: const EdgeInsets.all(24),
-                    borderRadius: BorderRadius.circular(32),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 60,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Colors.purpleAccent,
-                                    Colors.blueAccent,
+                    // Hero Section
+                    blurredCard(
+                      context: context,
+                      padding: const EdgeInsets.all(24),
+                      borderRadius: BorderRadius.circular(32),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 60,
+                                height: 60,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Colors.purpleAccent,
+                                      Colors.blueAccent,
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.5),
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.person,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Pro Dashboard',
+                                      style: TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Liquid Glass Aesthetics',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withValues(alpha: 0.7),
+                                      ),
+                                    ),
                                   ],
                                 ),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.5),
-                                  width: 2,
-                                ),
                               ),
-                              child: const Icon(
-                                Icons.person,
-                                color: Colors.white,
-                                size: 30,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Pro Dashboard',
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Liquid Glass Aesthetics',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface
-                                          .withValues(alpha: 0.7),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        // Showcase Sliding Tabs inline
-                        appSlidingTabs(
-                          context: context,
-                          tabs: const ['Components', 'Settings', 'Analytics'],
-                          selectedIndex: _currentTab,
-                          onTabChanged: (index) {
-                            setState(() {
-                              _currentTab = index;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-                  _buildCatalogControls(context),
-                  const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Text(
-                      'Component Library',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                          // Showcase Sliding Tabs inline
+                          appSlidingTabs(
+                            context: context,
+                            tabs: const ['Components', 'Settings', 'Analytics'],
+                            selectedIndex: _currentTab,
+                            onTabChanged: (index) {
+                              setState(() {
+                                _currentTab = index;
+                              });
+                            },
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Grid Catalog
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final filtered = _catalogItems.where((item) {
-                        final matchesQuery = item.title.toLowerCase().contains(
-                          _query.toLowerCase(),
-                        );
-                        final matchesFilter =
-                            !_interactiveOnly ||
-                            const {
-                              'Buttons',
-                              'Loading',
-                              'Inputs',
-                              'Dialogs',
-                              'Bottom Sheets',
-                            }.contains(item.title);
-                        return matchesQuery && matchesFilter;
-                      }).toList();
-                      return GridView.builder(
-                        itemCount: filtered.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: constraints.maxWidth < 430 ? 1 : 2,
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 16,
-                          childAspectRatio: constraints.maxWidth < 430
-                              ? 1.8
-                              : 1.1,
+
+                    const SizedBox(height: 24),
+                    _buildCatalogControls(context),
+                    const SizedBox(height: 20),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: Text(
+                        'Component Library',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          final item = filtered[index];
-                          return _buildGridTile(
-                            context: context,
-                            title: item.title,
-                            icon: item.icon,
-                            onTap: () => _openCatalog(context, item.title),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                  SizedBox(height: MediaQuery.of(context).padding.bottom + 100),
-                ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Grid Catalog
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final filtered = _catalogItems.where((item) {
+                          final matchesQuery = item.title
+                              .toLowerCase()
+                              .contains(_query.toLowerCase());
+                          final matchesFilter =
+                              !_interactiveOnly ||
+                              const {
+                                'Buttons',
+                                'Loading',
+                                'Inputs',
+                                'Dialogs',
+                                'Bottom Sheets',
+                              }.contains(item.title);
+                          return matchesQuery && matchesFilter;
+                        }).toList();
+                        return GridView.builder(
+                          itemCount: filtered.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: constraints.maxWidth < 430
+                                    ? 1
+                                    : 2,
+                                mainAxisSpacing: 16,
+                                crossAxisSpacing: 16,
+                                childAspectRatio: constraints.maxWidth < 430
+                                    ? 1.8
+                                    : 1.1,
+                              ),
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            final item = filtered[index];
+                            return _buildGridTile(
+                              context: context,
+                              title: item.title,
+                              icon: item.icon,
+                              onTap: () => _openCatalog(context, item.title),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                    SizedBox(
+                      height: MediaQuery.of(context).padding.bottom + 100,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

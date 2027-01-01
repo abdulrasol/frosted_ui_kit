@@ -4,6 +4,7 @@ library;
 
 export 'src/utils/frosted_theme.dart';
 export 'src/utils/frosted_performance.dart';
+export 'src/utils/frosted_auto_performance.dart';
 
 // Shared Glassmorphic UI Widgets
 export 'src/shared/widgets/app_bar.dart';
@@ -13,6 +14,7 @@ export 'src/shared/widgets/search_field.dart';
 export 'src/shared/widgets/adaptive_surface_layout.dart';
 export 'src/shared/widgets/async_button.dart';
 export 'src/shared/widgets/base_widget.dart';
+export 'src/shared/widgets/glass_group.dart';
 export 'src/shared/widgets/bottom_sheet.dart';
 export 'src/shared/widgets/navigation_bar.dart';
 export 'src/shared/widgets/buttons.dart';

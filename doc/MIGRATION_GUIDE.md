@@ -7,6 +7,40 @@ migrations can be applied incrementally.
 Release sections come first, newest at the top. Coming from the `floating_kit`
 package instead? Read [Migrating from floating_kit](MIGRATING_FROM_FLOATING_KIT.md).
 
+## 2.2.1 to 2.3.0
+
+No code has to change. Some surfaces look slightly different.
+
+| If your application | Then |
+| --- | --- |
+| Uses the default blur | Look at glass surfaces once. Defaults are now 8 for controls and cards, and 16 for bars, sheets and dialogs. |
+| Wants the previous strengths | Set them in `FrostedThemeData` (below). |
+| Reads `sigmaX` or `sigmaY` from `CircleButton`, `AppButton`, `AppFloatingActionButton` or `FrostedListSection` | The type is now `double?`. Null means the theme value. |
+| Is used with high contrast turned on | Surfaces are now solid there. |
+| Tests the opacity of a hidden app bar | The bar and its title slide out instead of fading. Check the position. |
+| Shows several cards on a page | Optional: wrap them in `FrostedGlassGroup`, or long lists in `FrostedSolidScope`. |
+| Chooses a rendering mode itself | Optional: replace that code with `FrostedAutoPerformance`. |
+
+```dart
+// Previous strengths. Surfaces with different values cannot share a blur.
+const FrostedThemeData(
+  glassBlur: 5,
+  appBarBlur: 6,
+  inputBlur: 10,
+  tabsBlur: 10,
+  dialogBlur: 12,
+  sheetBlur: 15,
+  navigationBlur: 20,
+)
+```
+
+Glass-style buttons and `FrostedListSection` used a fixed 10 and now follow `glassBlur`.
+
+### Skills for AI agents
+
+The package ships skills for building screens, styling and upgrading. In your
+application, run `dart run skills@ get` to install them for your coding agent.
+
 ## 2.2.0 to 2.2.1
 
 Most applications only need to upgrade the version. Check these points:
